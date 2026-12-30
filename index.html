@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preço das caixas</title>
+<meta name="claude:search" content="Aplicativo de controle de preço para caixas de abelha nos modelos 12x12, 15x15 e 20x20, com ninho, sobreninho e melgueira. A pessoa cadastra materiais, mão de obra, custos do mês e imposto, e vê o preço sugerido e o lucro de cada peça. Tem orçamento para WhatsApp, histórico de preços e cópia de segurança com restauração. Visual amarelo-mel com o desenho isométrico da caixa.">
+<meta name="apple-mobile-web-app-title" content="Caixas">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* A caixa empilhada é o quadro de preços: cada módulo mostra o próprio valor */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#19130b);--card:light-dark(#fff8e2,#261d11);--ink:light-dark(#2b1a08,#fbf0da);--soft:light-dark(#6d5a43,#cdb995);--line:light-dark(#e6d5ae,#4a3a22);--mel:#ffc22b;--verde:light-dark(#1d6b3c,#86d9a2);--red:light-dark(#b0281a,#ff9a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;text-wrap:balance}h2{font-size:27px}h3{font-size:21px}
+.w{max-width:1000px;margin:0 auto;padding-inline:max(4vw,16px)}
+input,select,button,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:52px;font-size:20px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+button{cursor:pointer;min-height:48px}
+:focus-visible{outline:4px solid light-dark(#2b1a08,#ffc22b);outline-offset:2px}
+label{display:grid;gap:4px;font-weight:500;font-size:17px;align-content:end}
+.b{min-height:56px;padding:6px 18px;border:0;border-radius:12px;background:var(--mel);color:#2b1a08;font-weight:700;font-size:19px}
+.b.c{background:none;border:2px solid var(--ink);color:var(--ink)}
+.b.r{background:none;border:2px solid var(--red);color:var(--red)}
+.x{border:0;background:none;color:var(--red);font-weight:700;padding:0 10px}
+.dica{color:var(--soft);font-size:17px}.falta{color:var(--red);font-weight:500;font-size:17px}.ok{color:var(--verde);font-weight:700}
+.box{background:var(--card);border-radius:16px;padding:20px 18px;margin-top:20px;display:grid;gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ac{display:flex;flex-wrap:wrap;gap:10px}.ac .b{flex:1 1 200px}
+.l{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.l b,.n{font-variant-numeric:tabular-nums;white-space:nowrap}.l b{margin-left:auto}
+.l.t{font-weight:800;font-size:21px;border-top:2px solid var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--mel);color:#2b1a08;padding:20px 0}
+header .w{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:4px 16px}
+h1{font-size:34px;font-weight:800}#st{font-size:16px;font-weight:500}
+nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);border-top:3px solid var(--mel);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1 1 auto;min-height:66px;border:0;background:none;font-weight:700;font-size:clamp(14px,4vw,16px);padding:4px 2px}
+nav button[aria-current=true]{background:var(--mel);color:#2b1a08}
+
+</style>
+<header><div class="w"><h1>Preço das caixas</h1><span id="st">Nada salvo ainda</span></div></header>
+<nav aria-label="Partes do app"><button data-aba="precos">Preços</button><button data-aba="custos">Custos</button><button data-aba="orcamento">Orçamento</button><button data-aba="copia">Backup</button><button data-aba="ajuda">Ajuda</button></nav>
+<main class="w">
+
+<section id="a-precos">
+<style>
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
+.mods button{min-height:58px;border:2px solid var(--ink);border-radius:12px;background:none;font-weight:800;font-size:21px;padding:2px}
+.mods button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pilha{margin:14px auto 0;max-width:580px}#pilha svg{display:block;width:100%;height:auto;overflow:visible}
+.mod{cursor:pointer;outline:none}.mod text{fill:var(--ink);font-weight:700}.mod .s{fill:var(--soft);font-weight:500}.mod .v{fill:var(--red)}
+.mod .et{fill:var(--card);stroke:var(--line);stroke-width:1.5}.mod .li{stroke:var(--ink);stroke-width:1.5}
+.mod[aria-pressed=true] .et{fill:var(--mel);stroke:#2b1a08}.mod[aria-pressed=true] text{fill:#2b1a08}
+.mod .co{fill:none;stroke:none}.mod[aria-pressed=true] .co{stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.mod:focus-visible .et{stroke:var(--ink);stroke-width:4}.cota{fill:var(--soft);font-size:13px;font-weight:500}
+#res{margin-top:16px;background:var(--card);border-radius:16px;padding:16px;display:grid;gap:14px}
+.cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cv div{border-radius:12px;padding:10px 11px;background:var(--bg);border:2px solid var(--line)}.cv .ve{background:var(--mel);border-color:var(--mel);color:#2b1a08}
+.cv span{display:block;font-weight:500;font-size:16px}.cv b{font-size:clamp(20px,6.4vw,38px);font-weight:800;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cv .ve label{font-size:16px}.rs{display:flex!important;align-items:center;gap:6px}.rs i{font-style:normal;font-weight:800;font-size:20px}.rs input{flex:1;min-height:46px;padding:2px 8px;border:2px solid #2b1a08;background:#fff;color:#2b1a08;font-size:22px;font-weight:800}
+.pc{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px}.pc button{border:2px solid var(--ink);background:none;border-radius:12px;font-size:20px;font-weight:700;min-height:58px;padding:0}.pc span{position:relative;display:block}.pc input{text-align:center;font-size:27px;font-weight:800;min-height:58px;padding-right:34px}.pc i{position:absolute;right:16px;top:12px;font-style:normal;font-size:23px;font-weight:700}
+.barra{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--line)}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 104px 44px;gap:6px;align-items:center}.it .x{font-size:26px;padding:0}
+summary{font-weight:700;min-height:48px;display:list-item;padding:10px 0;cursor:pointer}
+details>div{display:grid;gap:12px}
+</style>
+<div class="mods" id="mods"></div>
+<div id="res"><h2 id="kTit"></h2><div class="cv"><div><span>Custo</span><b id="kCus"></b></div><div class="ve"><label for="kVen">Valor de venda</label><span class="rs"><i>R$</i><input id="kVen" inputmode="decimal" autocomplete="off"></span></div></div>
+<div><label for="pcV">Porcentagem em cima do custo</label><div class="pc" style="margin-top:6px"><button id="pcMe" aria-label="Diminuir 5 por cento">−5</button><span><input id="pcV" inputmode="decimal" autocomplete="off"><i>%</i></span><button id="pcMa" aria-label="Aumentar 5 por cento">+5</button></div></div>
+<p id="kit"></p></div>
+<div id="pilha"></div>
+<p class="dica" style="text-align:center;margin-top:8px">Toque em uma peça para ver os detalhes. Toque de novo para fechar.</p>
+<div class="box" id="estBox"></div>
+<div class="box" id="peca"></div>
+<div class="ac" style="margin-top:20px"><button class="b" id="copTab">Copiar tabela de preços</button><button class="b c" id="addPeca">+ Outra peça neste modelo</button></div>
+<p class="ok" id="avTab" role="status"></p>
+<div class="box"><h2>Histórico de preços</h2><div id="hist"></div></div>
+</section>
+
+<section id="a-custos" hidden>
+<style>.mat{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}.mat .g3{display:grid;grid-template-columns:1.2fr 1fr .9fr;gap:8px}.mat label{font-size:15px}.mat .p{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}</style>
+<div class="box"><h2>Materiais</h2><p class="dica">Coloque como está na nota: quanto pagou e quanto veio. O app acha o preço de cada unidade.</p><div id="mats"></div><button class="b c" id="addMat">+ Material</button></div>
+<div class="box"><h2>Produção</h2><div class="g2"><label for="c-caixasDia">Caixas completas por dia<input id="c-caixasDia" data-c="caixasDia" inputmode="decimal"></label><label for="c-diasMes">Dias de trabalho no mês<input id="c-diasMes" data-c="diasMes" inputmode="numeric"></label><label for="c-pessoas">Pessoas produzindo<input id="c-pessoas" data-c="pessoas" inputmode="decimal"></label><label for="c-horas">Horas por dia<input id="c-horas" data-c="horas" inputmode="decimal"></label></div><p id="prodTxt"></p></div>
+<div class="box"><h2>Mão de obra</h2><div><label for="c-hora">Valor da hora (R$)<input id="c-hora" data-c="hora" inputmode="decimal"></label></div></div>
+<div class="box"><h2>Ferramentas: energia e desgaste</h2><p class="dica">Coloque os watts da etiqueta e as horas ligada por dia, contando só o tempo cortando ou furando. O desgaste é o preço para comprar outra dividido pelo tempo que ela dura.</p><div id="ferr"></div><button class="b c" id="addFerr">+ Ferramenta</button><label for="c-kwh">Preço do kWh (R$)<input id="c-kwh" data-c="kwh" inputmode="decimal"></label><p id="enTxt"></p></div>
+<div class="box"><h2>Outros custos do mês</h2><p class="dica">Combustível, lixa, manutenção, aluguel. O total, junto com a energia e o desgaste, é dividido pelas peças produzidas no mês.</p><div id="fixos"></div><button class="b c" id="addFixo">+ Custo do mês</button><p id="fixUn"></p></div>
+<div class="box"><h2>Imposto e taxas</h2>
+<label for="c-regime">Como ele vende<select id="c-regime" data-c="regime"><option value="mei">MEI: valor fixo por mês (DAS)</option><option value="simples">Simples Nacional: % da venda</option><option value="outro">Outro: % da venda</option><option value="nenhum">Sem imposto na conta</option></select></label>
+<label for="c-das" id="l-das">DAS do mês (R$)<input id="c-das" data-c="das" inputmode="decimal"></label>
+<label for="c-aliq" id="l-aliq">Imposto sobre a venda (%)<input id="c-aliq" data-c="aliq" inputmode="decimal"></label>
+<p class="dica" id="regTxt"></p><p id="fatTxt"></p>
+<label for="c-cartao">Taxa do cartão ou site de venda (%)<input id="c-cartao" data-c="cartao" inputmode="decimal"></label>
+<p class="dica">O imposto pago na compra do material já está no valor da nota, então não precisa somar de novo. Confirme o enquadramento e a alíquota com um contador.</p></div>
+</section>
+
+<section id="a-orcamento" hidden>
+<style>
+.cx{border:2px solid var(--ink);border-radius:16px;margin-top:20px;overflow:hidden;background:var(--bg)}
+.cx>h3{background:var(--ink);color:var(--bg);padding:13px 16px;font-size:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.cx>h3 span{font-size:18px;font-variant-numeric:tabular-nums}
+.cx>.in{padding:16px;display:grid;gap:14px}
+.q{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:grid;gap:10px}.q.on{border-color:var(--verde)}
+.q .no{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-weight:700;font-size:19px}.q .no b{margin-left:auto;white-space:nowrap}
+.q .ct{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px}.q input{text-align:center;font-weight:700;font-size:22px}.q button{border:2px solid var(--ink);background:none;border-radius:10px;font-size:28px;font-weight:700;min-height:54px;padding:0}
+.cx details{border:2px solid var(--line);border-radius:12px;padding:2px 12px}.cx details[open]{padding-bottom:12px}
+</style>
+<div class="cx"><h3>Cliente</h3><div class="in"><label for="oCli">Nome do cliente<input id="oCli" autocomplete="off"></label></div></div>
+<div id="oIt"></div>
+<div class="cx"><h3>Desconto e frete</h3><div class="in g2"><label for="oDesc">Desconto (%)<input id="oDesc" inputmode="decimal"></label><label for="oFrete">Frete (R$)<input id="oFrete" inputmode="decimal"></label></div></div>
+<div class="cx"><h3>Resumo</h3><div class="in"><div id="oRes"></div><div class="ac"><button class="b" id="oCop">Copiar para WhatsApp</button><button class="b c" id="oLimpa">Limpar orçamento</button></div><p class="ok" id="avOrc" role="status"></p></div></div>
+</section>
+
+<section id="a-copia" hidden>
+<div class="box"><h2>Cópia de segurança</h2><p>Guarda tudo num arquivo: materiais, custos, peças, preços e histórico. Mande para o seu WhatsApp ou salve em Arquivos.</p><p class="dica" id="bkUlt"></p><div class="ac"><button class="b" id="bkFaz">Fazer cópia agora</button><button class="b c" id="bkAbre">Restaurar de um arquivo</button></div><input type="file" id="bkArq" accept=".json,application/json,text/plain" hidden aria-label="Arquivo da cópia"><p id="bkAv" role="status"></p>
+<div id="bkConf" hidden><p class="falta" id="bkTxt"></p><div class="ac" style="margin-top:10px"><button class="b r" id="bkSim">Sim, trocar pelos dados da cópia</button><button class="b c" id="bkNao">Cancelar</button></div></div>
+<button class="b c" id="bkVolta" hidden>Desfazer a última restauração</button></div>
+<div class="box"><h2>Cópias automáticas</h2><p class="dica">O app guarda sozinho uma cópia por dia de uso, das últimas 10. Elas servem para voltar atrás num erro. Se perder o celular, o que salva é o arquivo.</p><div id="autos"></div></div>
+</section>
+
+<section id="a-ajuda" hidden>
+<style>.aj{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:5px}.aj .c{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-weight:700;font-size:20px}.aj .c b{margin-left:auto;white-space:nowrap}.aj p{font-size:17px}.sel{justify-self:start;font-size:15px;font-weight:700;border-radius:8px;padding:2px 10px;background:var(--mel);color:#2b1a08}.sel.i{background:none;box-shadow:inset 0 0 0 2px var(--verde);color:var(--verde)}#a-ajuda ol{margin:0;padding-left:24px;display:grid;gap:8px}</style>
+<div class="mods" id="ajMods"></div>
+<div class="box"><h2 id="ajTit"></h2><p class="dica">As contas usam o que está no app agora. Se mudar um valor, esta explicação muda junto.</p><p><span class="sel i">Informado</span> veio de vocês ou já foi conferido. <span class="sel">Estimativa</span> é um valor de partida, sem pesquisa em loja, para trocar pelo real.</p><div id="ajConta"></div></div>
+<div class="box"><h2>Como acertar o custo</h2><ol><li><b>Tempo:</b> cronometre 10 caixas, do corte até ficarem prontas, e divida por 10.</li><li><b>Madeira:</b> conte quantas caixas saem de 1 m³ e ajuste a perda no corte.</li><li><b>Notas:</b> guarde as de parafuso, grampo e verniz e coloque quanto pagou e quanto veio.</li><li><b>Máquinas:</b> confira os watts na etiqueta e o preço de uma nova.</li></ol></div>
+<div class="box"><h2>Dúvidas comuns</h2>
+<details><summary>Como mudo o valor de venda?</summary><div><p>Na aba Preços, escolha o modelo e digite o valor, ou mude a porcentagem. Se o custo subir, o valor de venda não muda sozinho: o lucro é que diminui.</p></div></details>
+<details><summary>O que é a porcentagem em cima do custo?</summary><div><p>É quanto se cobra além do custo. Uma caixa que custa R$ 20 com 100% sai por R$ 40. Se houver imposto ou taxa de cartão na conta, o preço sobe para cobrir isso também.</p></div></details>
+<details><summary>Como sai o preço da peça avulsa?</summary><div><p>É uma parte do valor da caixa completa, na mesma proporção do custo da peça. Para cobrar outro valor, toque na peça e digite.</p></div></details>
+<details><summary>Como não perder os dados?</summary><div><p>Na aba Backup, toque em Fazer cópia agora e mande o arquivo para o seu WhatsApp. Em um celular novo, use Restaurar de um arquivo.</p></div></details></div>
+</section>
+
+<div class="box" id="cxTxt" hidden><h3>Texto para copiar</h3><p class="dica">Se não copiou sozinho, segure o dedo no texto, escolha Selecionar tudo e depois Copiar.</p><textarea id="txt" rows="10" readonly aria-label="Texto para copiar"></textarea></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), K='caixas-dados', KA='caixas-auto', KV='caixas-antes', KB='caixas-ultima-copia';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{s=String(s??'').trim().replace(/\s|R\$|%/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return Number.isFinite(n)&&n>=0?n:null};
+const R=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const N=(v,d=2)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const V=v=>v==null?'':v.toLocaleString('pt-BR',{maximumFractionDigits:6,useGrouping:false});
+const id=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const br=s=>s.split('-').reverse().join('/');
+const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const grava=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const copia=o=>JSON.parse(JSON.stringify(o));
+
+const NOMES=['Melgueira','Sobreninho','Ninho']; // de cima para baixo, como na caixa
+// v2: tampa e fundo viram peças, medidas reais e estimativas de partida (marcadas em "est" até alguém conferir)
+const EST={desgaste:'preço e duração das máquinas',manut:'discos, lixas e manutenção',hora:'valor da hora',parafuso:'preço do parafuso',grampo:'preço e quantidade de grampo',cola:'preço e quantidade de cola',ferr:'potência e tempo das ferramentas',perda:'perda no corte',margem:'porcentagem de venda'};
+const FERR=[['Serra circular',1500,2],['Desengrossadeira',1800,2],['Furadeira',600,1],['Tico-tico',500,.5]];
+// v3: módulos com grampo, parafuso só na tampa e no fundo; sai a cola que ninguém conferiu
+// v4: chapa da tampa e do fundo com 3 cm e ripas de 2x2 cm
+// v5: 12 parafusos 6x40 por caixa, 6 na tampa e 6 no fundo
+// v6: a porcentagem passa a ser em cima do custo (antes era parte da venda); converte para dar o mesmo preço
+// v7: preço de venda da caixa completa, por modelo (valores de 29/12/2026)
+// v8: verniz (galão de R$ 190 para 150 caixas), desgaste das máquinas e gasto com disco e lixa
+const MAQ={'serra circular':800,desengrossadeira:2800,furadeira:400,'tico-tico':400};
+function v8(d){if(d.v===8)return d;d.v=8;const c=d.cfg;
+  for(const f of c.ferr){const v=MAQ[f.nome.trim().toLowerCase()];if(v&&f.valor==null){f.valor=v;f.anos??=5}}
+  if(!c.ferr.some(f=>/grampeador/i.test(f.nome)))c.ferr.push({id:'grampeador',nome:'Grampeador',w:0,h:0,valor:300,anos:5});
+  if(!c.fixos.some(f=>f.id==='manut'))c.fixos.push({id:'manut',nome:'Discos, lixas e manutenção',valor:100});
+  if(!d.materiais.some(m=>/verniz/i.test(m.nome)&&m.pago!=null)){d.materiais=d.materiais.filter(m=>!(m.id==='acab'&&m.pago==null));d.materiais.push({id:'verniz',nome:'Verniz',un:'caixa',pago:190,qtd:150});
+    for(const m of d.modelos){const n=m.pecas.reduce((s,p)=>s+p.kit,0);for(const p of m.pecas)if(p.kit>0)p.itens.push(['verniz',Math.round(1e4/n)/1e4])}}
+  d.est=[...new Set([...d.est,'desgaste','manut'])];return d}
+function v7(d){if(d.v>=7)return v8(d);d.v=7;for(const m of d.modelos)m.venda??={m12:70,m15:90,m20:110}[m.id]??null;d.est=d.est.filter(k=>k!=='margem');return v8(d)}
+function v6(d){if(d.v>=6)return v7(d);d.v=6;const m=d.cfg.margem;if(m!=null)d.cfg.margem=m<90?Math.round(m/(100-m)*100):900;return v7(d)}
+function v5(d){if(d.v>=5)return v6(d);d.v=5;for(const m of d.materiais)if(m.id==='parafuso'&&m.nome==='Parafuso')m.nome='Parafuso 6x40';
+  for(const p of d.modelos.flatMap(m=>m.pecas))if(p.tipo==='tampa'||p.tipo==='fundo')for(const i of p.itens)if(i[0]==='parafuso'&&i[1]===4)i[1]=6;return v6(d)}
+function v4(d){if(d.v>=4)return v5(d);d.v=4;for(const p of d.modelos.flatMap(m=>m.pecas))if((p.tipo==='tampa'||p.tipo==='fundo')&&p.esp===4&&p.rip===4){p.esp=3;p.rip=2}return v5(d)}
+function v3(d){if(d.v>=3)return v4(d);d.v=3;
+  const igual=(p,n)=>JSON.stringify(p.itens)===JSON.stringify([['parafuso',n],['cola',.01]]);
+  if(!d.materiais.some(m=>m.id==='grampo'))d.materiais.splice(1,0,{id:'grampo',nome:'Grampo',un:'un',pago:40,qtd:5000});
+  for(const p of d.modelos.flatMap(m=>m.pecas)){if(p.tipo==='modulo'&&igual(p,8))p.itens=[['grampo',16]];else if(p.tipo!=='modulo'&&igual(p,4))p.itens=[['parafuso',4]]}
+  const usa=i=>d.modelos.some(m=>m.pecas.some(p=>p.itens.some(x=>x[0]===i))),sem=(i,ok)=>{if(ok&&!usa(i))d.materiais=d.materiais.filter(m=>m.id!==i)};
+  sem('cola',d.est.includes('cola'));sem('acab',d.materiais.some(m=>m.id==='acab'&&m.pago==null));
+  d.est=[...d.est.filter(k=>k!=='cola'),'grampo'];return v4(d)}
+function v2(d){if(d.v>=2)return v3(d);d.v=2;d.est=Object.keys(EST).filter(k=>!['grampo','desgaste','manut'].includes(k));const c=d.cfg;
+  c.pessoas??=1;c.hora??=15;c.regime==='mei'&&(c.regime='nenhum');c.kwh??=1;c.ferr=FERR.map(([nome,w,h])=>({id:id(),nome,w,h}));c.fixos=c.fixos.filter(f=>f.valor!=null);
+  for(const [i,pago,qtd] of [['parafuso',50,200],['cola',30,1]]){const m=d.materiais.find(m=>m.id===i);if(m&&m.pago==null){m.pago=pago;m.qtd??=qtd}}
+  const mads=d.materiais.filter(ehMad).map(m=>m.id),tem=i=>d.materiais.some(m=>m.id===i),kit=n=>[['parafuso',n],['cola',.01]].filter(x=>tem(x[0]));
+  for(const m of d.modelos){for(const p of m.pecas){p.tipo='modulo';p.alt??=/^ninho/i.test(p.nome)?9:6;p.itens=p.itens.filter(i=>!mads.includes(i[0]));if(!p.itens.length)p.itens=kit(8)}
+    const nova=(tipo,nome)=>({id:m.id+tipo,tipo,nome,itens:kit(4),min:null,alt:null,esp:4,espB:4,rip:4,nRip:2,base:0,preco:null,kit:1});
+    m.pecas=[nova('tampa','Tampa'),...m.pecas,nova('fundo','Fundo')]}
+  return v3(d)}
+const ehMad=m=>/^m(³|3|²|2)$/i.test(m.un.trim());
+const inicial=()=>v2({salvoEm:null,
+  materiais:[['madeira','Madeira (pinus ou eucalipto)','m³'],['parafuso','Parafuso','un'],['cola','Cola','kg'],['acab','Verniz ou tinta','litro']].map(([i,nome,un])=>({id:i,nome,un,pago:i==='madeira'?1000:null,qtd:i==='madeira'?1:null})),
+  modelos:[12,15,20].map(l=>({id:'m'+l,nome:l+'x'+l,lado:l,pecas:NOMES.map((nome,i)=>({id:'m'+l+'p'+i,nome,itens:[],min:null,alt:null,esp:4,espB:4,base:0,preco:null,kit:1}))})),
+  cfg:{hora:null,margem:30,fixos:[{id:'luz',nome:'Energia',valor:null}],caixasDia:20,diasMes:22,pessoas:null,horas:8,regime:'mei',das:82.05,aliq:null,cartao:null,perda:10},
+  historico:[],orc:{cli:'',desc:null,frete:null,q:{}}});
+const nn=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null, tx=v=>typeof v==='string'?v.slice(0,80):'';
+const arr=v=>Array.isArray(v)?v:[];
+function valido(d){return !!d&&typeof d==='object'&&Array.isArray(d.materiais)&&Array.isArray(d.modelos)&&d.modelos.length>0&&!!d.cfg}
+function normal(d){const c=d.cfg||{},o=d.orc||{};return v2({v:[2,3,4,5,6,7,8].includes(d.v)?d.v:1,est:arr(d.est).filter(k=>k in EST),salvoEm:typeof d.salvoEm==='string'?d.salvoEm:null,
+  materiais:arr(d.materiais).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),un:tx(m.un),pago:nn(m.pago),qtd:nn(m.qtd)})).map(m=>m.id==='madeira'&&m.un==='m²'&&m.pago==null?{...m,nome:'Madeira (pinus ou eucalipto)',un:'m³',pago:1000,qtd:1}:m),
+  modelos:arr(d.modelos).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),lado:nn(m.lado)||12,venda:nn(m.venda),pecas:arr(m.pecas).map(p=>({id:tx(p.id)||id(),tipo:['modulo','tampa','fundo','outra'].includes(p.tipo)?p.tipo:'modulo',rip:nn(p.rip)??4,nRip:nn(p.nRip)??2,nome:tx(p.nome),itens:arr(p.itens).map(i=>[tx(i&&i[0]),nn(i&&i[1])]),min:nn(p.min),alt:nn(p.alt),esp:nn(p.esp)??4,base:nn(p.base)||0,espB:nn(p.espB)??nn(p.esp)??4,preco:nn(p.preco),kit:nn(p.kit)??1}))})),
+  cfg:{kwh:nn(c.kwh),ferr:arr(c.ferr).map(f=>({id:tx(f.id)||id(),nome:tx(f.nome),w:nn(f.w),h:nn(f.h),valor:nn(f.valor),anos:nn(f.anos)})),hora:nn(c.hora),margem:nn(c.margem),fixos:arr(c.fixos).map(f=>({id:tx(f.id)||id(),nome:tx(f.nome),valor:nn(f.valor)})),caixasDia:'caixasDia' in c?nn(c.caixasDia):20,diasMes:'diasMes' in c?nn(c.diasMes):22,pessoas:nn(c.pessoas),horas:'horas' in c?nn(c.horas):8,regime:['mei','simples','outro','nenhum'].includes(c.regime)?c.regime:'mei',das:nn(c.das),aliq:nn(c.aliq),cartao:nn(c.cartao),perda:nn(c.perda)},
+  historico:arr(d.historico).filter(h=>h&&/^\d{4}-\d\d-\d\d$/.test(h.dia)).map(h=>({dia:h.dia,p:arr(h.p).map(x=>({id:tx(x.id),nome:tx(x.nome),v:nn(x.v)}))})),
+  orc:{cli:tx(o.cli),desc:nn(o.desc),frete:nn(o.frete),q:Object.fromEntries(Object.entries(o.q||{}).map(([k,v])=>[k,nn(v)||0]))}})}
+
+const g0=ler(K);let S=valido(g0)?normal(g0):inicial(), mSel=S.modelos[0].id, pSel=null;
+const modelo=()=>S.modelos.find(m=>m.id===mSel)||S.modelos[0];
+const peca=()=>modelo().pecas.find(p=>p.id===pSel)||null; // null = nenhuma peça selecionada
+// troca de modelo mantendo a mesma peça aberta, se houver uma
+function trocaModelo(i){const k=modelo().pecas.indexOf(peca());mSel=i;pSel=k<0?null:modelo().pecas[k]?.id??null}
+
+/* contas */
+const un=m=>m&&m.pago!=null&&m.qtd>0?m.pago/m.qtd:null;
+const energiaDia=()=>S.cfg.ferr.reduce((s,f)=>s+(f.w||0)/1000*(f.h||0),0);
+// desgaste: preço da máquina dividido pelos meses que ela dura
+const desgasteMes=()=>S.cfg.ferr.reduce((s,f)=>s+(f.valor>0&&f.anos>0?f.valor/f.anos/12:0),0);
+const fixoMes=()=>S.cfg.fixos.reduce((s,f)=>s+(f.valor||0),0)+desgasteMes()+energiaDia()*(S.cfg.kwh||0)*(S.cfg.diasMes||0);
+const madeira=()=>S.materiais.find(ehMad), donoDe=p=>S.modelos.find(m=>m.pecas.includes(p));
+const foraDe=m=>m.lado+2*(m.pecas.find(p=>p.tipo==='modulo')?.esp??4);
+// madeira de uma peça, já com a perda: m³ usa a grossura, m² só a área
+function gasto(p){const M=donoDe(p),m=madeira(),chapa=p.tipo==='tampa'||p.tipo==='fundo';if(!m||!M||!(p.esp>0)||(!chapa&&!(p.alt>0)))return null;
+  const L=M.lado,F=foraDe(M),k=1+(S.cfg.perda||0)/100,m3=/[³3]/.test(m.un);
+  if(chapa)return(m3?(F*F*p.esp+p.nRip*F*p.rip**2)/1e6:(F*F+p.nRip*F*p.rip)/1e4)*k;
+  const par=4*(L+p.esp)*p.alt,tam=p.base*(L+2*p.esp)**2;return(m3?(par*p.esp+tam*p.espB)/1e6:(par+tam)/1e4)*k}
+const pct=()=>{const c=S.cfg;return{imp:(c.regime==='simples'||c.regime==='outro')?(c.aliq||0)/100:0,car:(c.cartao||0)/100,luc:(c.margem||0)/100}};
+// peças numa caixa completa, na média dos modelos
+const porCaixa=()=>S.modelos.reduce((s,m)=>s+m.pecas.reduce((t,p)=>t+p.kit,0),0)/S.modelos.length;
+const pecasMes=()=>(S.cfg.caixasDia||0)*(S.cfg.diasMes||0)*porCaixa();
+const minMedio=()=>{const c=S.cfg,n=(c.caixasDia||0)*porCaixa();return c.pessoas>0&&c.horas>0&&n>0?c.pessoas*c.horas*60/n:null};
+const minDe=p=>p.min??minMedio();
+function base(p){const c=S.cfg,falta=[],pm=pecasMes(),min=minDe(p);let mat=0;
+  const g=gasto(p);if(g!=null){const u=un(madeira());if(u==null)falta.push('o preço da madeira');mat+=g*(u||0)}else if(!p.itens.length)falta.push('os materiais da peça');else if(p.tipo==='modulo'&&!p.itens.some(i=>{const m=S.materiais.find(x=>x.id===i[0]);return m&&ehMad(m)}))falta.push('a altura da peça');
+  for(const [i,q] of p.itens){const m=S.materiais.find(x=>x.id===i),u=un(m);if(!m){falta.push('um material que foi apagado');continue}if(u==null)falta.push('o preço de '+(m.nome||'um material'));if(q==null)falta.push('a quantidade de '+(m.nome||'um material'));mat+=(u||0)*(q||0)}
+  if(c.hora==null)falta.push('o valor da hora');if(min==null)falta.push('quantas pessoas produzem (em Custos)');
+  const mao=(c.hora||0)*(min||0)/60, das=c.regime==='mei'?c.das||0:0, fx=fixoMes();
+  if(c.regime==='mei'&&c.das==null)falta.push('o valor do DAS');
+  if((c.regime==='simples'||c.regime==='outro')&&c.aliq==null)falta.push('a % de imposto');
+  if(fx+das>0&&!(pm>0))falta.push('a produção por dia');
+  const div=pm>0?pm:0, fixo=div?fx/div:0, dasUn=div?das/div:0, custo=mat+mao+fixo+dasUn,t=pct();
+  if(t.imp+t.car>=1)falta.push('acertar as porcentagens (imposto e taxa somam 100% ou mais)');
+  return{okC:!falta.length,falta,mat,mao,fixo,dasUn,custo}}
+const noKit=m=>m.pecas.filter(p=>p.kit>0), liq=()=>1-pct().imp-pct().car;
+const custoCaixa=m=>{const b=noKit(m).map(p=>({k:p.kit,b:base(p)}));return b.length&&b.every(x=>x.b.okC)?b.reduce((s,x)=>s+x.b.custo*x.k,0):null};
+// quanto se cobra em cima do custo neste modelo (1 = 100%)
+function sobre(m){if(m.venda==null)return S.cfg.margem==null?null:S.cfg.margem/100;const c=custoCaixa(m);return c>0?m.venda*liq()/c-1:null}
+function caixa(m){const custo=custoCaixa(m),v=noKit(m).map(p=>[conta(p).preco,p.kit]),preco=m.venda??(v.length&&v.every(x=>x[0]!=null)?v.reduce((s,x)=>s+x[0]*x[1],0):null);
+  return{custo,preco,lucro:custo==null||preco==null?null:preco*liq()-custo}}
+function conta(p){const b=base(p),falta=[...b.falta],{mat,mao,fixo,dasUn,custo,okC}=b,t=pct(),m=donoDe(p),f=m?sobre(m):null;
+  if(okC&&f==null)falta.push(m&&m.venda!=null?'o custo das outras peças':'a porcentagem de venda');
+  const ok=!falta.length,sug=ok?Math.round(custo*(1+f)/liq()*100)/100:null,preco=p.preco??sug;
+  const imp=dasUn+(preco||0)*t.imp,car=(preco||0)*t.car,lucro=preco==null?null:preco-mat-mao-fixo-imp-car;
+  return{ok,okC,falta:[...new Set(falta)],mat,mao,fixo,imp,car,custo,sug,preco,lucro}}
+
+/* salvar */
+let db=null,dbPronto=false,tDb=null,dlFn=null;
+const status=t=>{$('st').textContent=t};
+const hora=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function historia(){const p=S.modelos.flatMap(m=>[{id:'kit:'+m.id,nome:m.nome+' completa',v:caixa(m).preco},...m.pecas.map(x=>({id:x.id,nome:m.nome+' '+x.nome,v:conta(x).preco}))]).filter(x=>x.v!=null);
+  const h=S.historico.filter(x=>x.dia!==hoje()).sort((a,b)=>a.dia<b.dia?1:-1);
+  const mapa=l=>JSON.stringify(l.map(x=>[x.id,x.v]));
+  if(p.length&&(!h[0]||mapa(h[0].p)!==mapa(p)))h.unshift({dia:hoje(),p});
+  S.historico=h.slice(0,60)}
+function salvar(){historia();S.salvoEm=new Date().toISOString();
+  const ok=grava(K,S);status(ok?'Salvo '+hora(S.salvoEm):db?'Salvando...':'Não consegui salvar neste aparelho');
+  clearTimeout(tDb);if(db&&dbPronto)tDb=setTimeout(nuvem,900)}
+let indo=false,denovo=false;
+async function nuvem(){if(!db||!dbPronto)return;if(indo){denovo=true;return}indo=true;
+  try{const s=S.salvoEm;await db.doc('estado/atual').set({salvoEm:s,json:JSON.stringify(S)});status('Salvo '+hora(s))}catch(e){status('Salvo só neste aparelho')}
+  indo=false;if(denovo){denovo=false;nuvem()}}
+function autoCopia(){if(!S.salvoEm)return;const l=arr(ler(KA)).filter(x=>x&&x.dia&&valido(x.dados));if(l.some(x=>x.dia===hoje()))return;
+  l.unshift({dia:hoje(),dados:copia(S)});grava(KA,l.sort((a,b)=>a.dia<b.dia?1:-1).slice(0,10))}
+
+/* desenho */
+const CORES={mat:['Material','#c4853f'],mao:['Mão de obra','#7a4a1c'],fixo:['Energia, desgaste e outros','#8f8674'],imp:['Imposto','#c23b22'],car:['Taxa de venda','#e58a6f'],lucro:['Lucro','#2f8a52']};
+/* desenho isométrico: a é meia largura, b meia profundidade na tela; cada bloco parte do canto esquerdo (y) */
+const pol=(pts,f,x='')=>`<polygon points="${pts.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ')}" fill="${f}"${x}/>`;
+const CX=94;
+const losango=(a,y,f)=>pol([[CX-a,y],[CX,y-a*.577],[CX+a,y],[CX,y+a*.577]],f);
+const lados=(a,y,h,e,d)=>{const b=a*.577;return pol([[CX-a,y],[CX,y+b],[CX,y+b+h],[CX-a,y+h]],e)+pol([[CX,y+b],[CX+a,y],[CX+a,y+h],[CX,y+b+h]],d)};
+// ripa ou pé: bloco sobre a planta, com u e v de 0 a 1 ao longo dos dois lados
+function ripa(a,y,u0,u1,v0,v1,h,c){const P=(u,v,z)=>[CX+(u-v)*a,y+(u+v-1)*a*.577-z];
+  return pol([P(u0,v1,h),P(u1,v1,h),P(u1,v1,0),P(u0,v1,0)],c[1])+pol([P(u1,v0,h),P(u1,v1,h),P(u1,v1,0),P(u1,v0,0)],c[2])+pol([P(u0,v0,h),P(u1,v0,h),P(u1,v1,h),P(u0,v1,h)],c[0])}
+const corta=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+function iso(m){const F=foraDe(m),a=F*2.95,b=a*.577,U=a/.866/F,G=33,E=m.pecas,tons=[['#e9b673','#bd7a3c','#d99a56'],['#e2aa66','#ad6b31','#cb8848'],['#eec084','#c48445','#e0a560']];
+  // tudo na mesma escala: U pixels por centímetro
+  const alt=p=>p.tipo==='tampa'||p.tipo==='fundo'?(p.esp||1)*U:(p.alt||6)*U, rp=p=>p.nRip>0?(p.rip||0)*U:0;let y=b+4+(E[0]?.tipo==='tampa'?rp(E[0]):0);
+  const P=E.map(p=>{const o={p,y,h:alt(p)};y+=o.h+G+(p.tipo==='fundo'?rp(p):0);return o});
+  const fim=y-G,alto=Math.max(fim+b+30,E.length*60+20),lw=172,lx=187;
+  let ey=0;for(const o of P){o.ey=Math.max(o.y+o.h/2+b*.12-27,ey);ey=o.ey+59}
+  let lim=alto-55;for(const o of [...P].reverse()){o.ey=Math.min(o.ey,lim);lim=o.ey-59}
+  const ripas=(p,yb,c)=>{const n=Math.min(p.nRip,6),w=Math.min((p.rip||0)/F,.4),h=(p.rip||0)*U;let g='';for(let i=0;i<n;i++){const u=n===1?.5-w/2:i*(1-w)/(n-1);g+=ripa(a,yb,u,u+w,0,1,h,c)}return g};
+  const g=P.map(({p,y,h,ey},i)=>{const c=conta(p),t=tons[i%3],r=m.lado/F,chapa=p.tipo==='tampa'||p.tipo==='fundo',on=p===peca();
+    let k=p.tipo==='fundo'?ripas(p,y+h+rp(p),['#d99a57','#9a5c28','#b97638']):'';
+    k+=losango(a,y,t[0]);if(!chapa)k+=losango(a*r,y,'#3d220c')+pol([[CX-a*r,y],[CX,y-b*r],[CX,y-b*r+Math.min(h,b*r)],[CX-a*r*.5,y+b*r*.5-0.1]],'#6d401b')+pol([[CX+a*r,y],[CX,y-b*r],[CX,y-b*r+Math.min(h,b*r)],[CX+a*r*.5,y+b*r*.5-0.1]],'#57310f');
+    k+=lados(a,y,h,t[1],t[2]);
+    for(const [f,x0,x1] of [[.3,0,1],[.68,.1,.85]])k+=`<path d="M${CX-a*(1-x0)} ${y+b*x0+h*f}L${CX-a*(1-x1)} ${y+b*x1+h*f}M${CX+a*x0} ${y+b*(1-x0)+h*f}L${CX+a*x1} ${y+b*(1-x1)+h*f}" stroke="#6b3d14" stroke-opacity=".24" fill="none"/>`;
+    k+=`<path d="M${CX} ${y+b}v${h}" stroke="#7a4819" stroke-width="1.5"/><path d="M${CX-a} ${y}L${CX} ${y+b}L${CX+a} ${y}" stroke="#ffe3b5" stroke-width="1.5" fill="none"/>`;
+    if(/^ninho/i.test(p.nome.trim()))k+=`<ellipse cx="${CX-a/2}" cy="${y+b/2+h*.52}" rx="6" ry="8" fill="#e8c890"/><ellipse cx="${CX-a/2+.8}" cy="${y+b/2+h*.52}" rx="3.6" ry="5.2" fill="#1c0f04"/>`;
+    k+=pol([[CX-a,y],[CX,y-b],[CX+a,y],[CX+a,y+h],[CX,y+b+h],[CX-a,y+h]],'none',' class="co"');
+    if(p.tipo==='tampa')k+=ripas(p,y,['#f2c68c','#b06f35','#d29452']);
+    const tx=c.preco!=null?R(c.preco):'falta dado',cm=chapa?`${N(p.esp||0)} cm`:p.alt?`${N(p.alt)} cm`:'';
+    return `<g class="mod" role="button" tabindex="0" data-p="${esc(p.id)}" aria-pressed="${on}" aria-label="${esc(p.nome+', '+tx)}">${k}<path class="li" d="M${CX+a} ${y+h/2}L${lx} ${ey+27}" fill="none"/><rect class="et" x="${lx}" y="${ey}" width="${lw}" height="54" rx="10"/><text x="${lx+11}" y="${ey+20}" font-size="16">${esc(corta(p.nome||'Sem nome',12))}</text><text x="${lx+11}" y="${ey+44}" font-size="${c.preco==null?16:19}"${c.preco==null?' class="v"':''}>${tx}</text><text class="s" x="${lx+lw-10}" y="${ey+20}" text-anchor="end" font-size="13">${p.preco!=null?'digitado':cm}</text>${c.ok&&tx.length<10?`<text class="s" x="${lx+lw-10}" y="${ey+43}" text-anchor="end" font-size="12">custo ${c.custo.toFixed(2).replace('.',',')}</text>`:''}</g>`}).reverse().join('');
+  return `<svg viewBox="0 0 360 ${alto.toFixed(0)}" role="group" aria-label="Caixa ${esc(m.nome)} em vista isométrica"><ellipse cx="${CX}" cy="${fim+3}" rx="${a*1.1}" ry="${b*1.06}" fill="#000" opacity=".13"/>${g}<text class="cota" x="${CX}" y="${alto-3}" text-anchor="middle">por fora ${N(F)} x ${N(F)} cm</text></svg>`}
+function dPilha(){const m=modelo();
+  $('mods').innerHTML=S.modelos.map(x=>`<button data-m="${esc(x.id)}" aria-pressed="${x===m}">${esc(x.nome)}</button>`).join('');
+  const k=caixa(m),f=sobre(m),tx=(k.preco||0)*(1-liq()),fixas=m.pecas.filter(p=>p.preco!=null).length;
+  $('kTit').textContent=`Caixa ${m.nome} completa`;$('kCus').textContent=k.custo==null?'falta dado':R(k.custo);
+  if(document.activeElement!==$('kVen'))$('kVen').value=k.preco==null?'':k.preco.toFixed(2).replace('.',',');
+  if(document.activeElement!==$('pcV'))$('pcV').value=f==null?'':Math.round(f*100);
+  $('kit').innerHTML=k.lucro==null?(k.custo==null?'Complete as peças marcadas no desenho.':'Coloque o valor de venda ou a porcentagem.'):`<b class="${k.lucro<0?'falta':'ok'}">${k.lucro<0?'Prejuízo':'Lucro'} de ${R(Math.abs(k.lucro))}</b> por caixa${tx>0?`, já tirando ${R(tx)} de imposto e taxa`:''}.${S.est.length?' <span class="dica">O custo ainda tem estimativas.</span>':''}${fixas?' <span class="dica">Tem peça com preço avulso digitado.</span>':''}`;
+  const foco=document.activeElement?.closest?.('.mod')?.dataset.p;$('pilha').innerHTML=iso(m);
+  if(foco)[...document.querySelectorAll('.mod')].find(e=>e.dataset.p===foco)?.focus({preventScroll:true});
+  dEst()}
+function dPeca(){const p=peca(),m=modelo();$('peca').hidden=!p;if(!p){$('peca').innerHTML='';return}
+  $('peca').innerHTML=`<h2>${esc(p.nome)} ${esc(m.nome)}</h2><div id="pRes"></div>
+  <label for="p-preco">Preço desta peça avulsa (R$)<input id="p-preco" data-f="preco" inputmode="decimal" value="${V(p.preco)}" placeholder="vazio = proporcional"></label>
+  <h3>Outros materiais desta peça</h3>${p.itens.map(([i,q],j)=>`<div class="it"><select data-im="${j}" id="im${j}" aria-label="Material">${S.materiais.map(x=>`<option value="${esc(x.id)}"${x.id===i?' selected':''}>${esc(x.nome)} (${esc(x.un)})</option>`).join('')}${S.materiais.some(x=>x.id===i)?'':'<option selected>apagado</option>'}</select><input data-iq="${j}" id="iq${j}" inputmode="decimal" value="${V(q)}" placeholder="0" aria-label="Quantidade"><button class="x" data-ix="${j}" aria-label="Tirar material">×</button></div>`).join('')}
+  <button class="b c" data-a="item">+ Material nesta peça</button>
+  <label for="p-min">Minutos para fazer uma<input id="p-min" data-f="min" inputmode="decimal" value="${V(p.min)}" placeholder="${minMedio()==null?'':'vazio = média de '+N(minMedio(),1)+' min'}"></label>
+  <h3>Medidas da madeira</h3>${p.tipo==='tampa'||p.tipo==='fundo'?`<p class="dica">Chapa de ${N(foraDe(m))} x ${N(foraDe(m))} cm com ripas da mesma largura.</p><div class="g2"><label for="p-esp">Grossura da chapa (cm)<input id="p-esp" data-f="esp" inputmode="decimal" value="${V(p.esp)}"></label><label for="p-nRip">Ripas (quantas)<input id="p-nRip" data-f="nRip" inputmode="numeric" value="${V(p.nRip)}"></label><label for="p-rip">Lado da ripa (cm)<input id="p-rip" data-f="rip" inputmode="decimal" value="${V(p.rip)}"></label>`:`<p class="dica">Por dentro ${N(m.lado)} x ${N(m.lado)} cm. Por fora ${N(m.lado+2*(p.esp||0))} x ${N(m.lado+2*(p.esp||0))} cm.</p><div class="g2"><label for="p-alt">Altura (cm)<input id="p-alt" data-f="alt" inputmode="decimal" value="${V(p.alt)}"></label><label for="p-esp">Parede (cm)<input id="p-esp" data-f="esp" inputmode="decimal" value="${V(p.esp)}"></label>`}<label for="p-perda">Perda no corte (%)<input id="p-perda" inputmode="decimal" value="${V(S.cfg.perda)}"></label></div><p id="area"></p>
+  <details><summary>Nome, caixa completa e outros</summary><div><label for="p-nome">Nome da peça<input id="p-nome" data-t="nome" value="${esc(p.nome)}"></label><label for="p-kit">Quantas vão na caixa completa<input id="p-kit" data-f="kit" inputmode="numeric" value="${V(p.kit)}"></label><button class="b c" data-a="igual">Copiar materiais e tempo para os outros modelos</button><p class="ok" id="avP" role="status"></p><button class="b r" data-a="apagar">Apagar esta peça</button></div></details>`;
+  dRes()}
+function dRes(){const p=peca();if(!p||!$('pRes'))return;const c=conta(p);let h='';
+  if(c.falta.length)h+=`<p class="falta">Falta: ${esc(c.falta.join(', '))}.</p>`;
+  if(c.ok&&c.preco!=null){const ks=Object.keys(CORES),tot=ks.reduce((s,k)=>s+Math.max(c[k],0),0)||1;
+    h+=`<div class="barra" aria-hidden="true">${ks.map(k=>`<i style="width:${Math.max(c[k],0)/tot*100}%;background:${CORES[k][1]}"></i>`).join('')}</div><div class="leg" style="margin-top:8px">${ks.filter(k=>k==='lucro'||c[k]>0).map(k=>`<div class="l"><span><i style="background:${CORES[k][1]}"></i>${k==='lucro'&&c.lucro<0?'Prejuízo':CORES[k][0]}</span><b${k==='lucro'?` class="${c.lucro<0?'falta':'ok'}"`:''}>${R(Math.abs(c[k]))}</b></div>`).join('')}<div class="l t"><span>${p.preco!=null?'Preço digitado':'Valor de venda'}</span><b>${R(c.preco)}</b></div></div>`;
+    if(p.preco!=null)h+=`<p class="${c.lucro<0?'falta':'dica'}">${c.sug!=null?`Pela proporção da caixa completa, seria ${R(c.sug)}.`:''}</p>`;
+    else h+=`<p class="dica">Preço proporcional ao valor da caixa completa. Para vender avulsa por outro valor, digite abaixo.</p>`}
+  $('pRes').innerHTML=h;const a=gasto(p);$('area').innerHTML=a==null?(madeira()?'Coloque as medidas para calcular a madeira.':'Cadastre a madeira em Custos com a unidade m³.'):`Gasta <b>${N(a,6)} ${esc(madeira().un)}</b>, já com a perda${un(madeira())!=null?`: <b>${R(a*un(madeira()))}</b> de madeira`:''}.`}
+function dHist(){const h=S.historico;$('hist').innerHTML=!h.length?'<p class="dica">Quando os preços ficarem prontos, cada dia de mudança aparece aqui.</p>':h.slice(0,20).map((d,i)=>{const a=h[i+1];return `<details${i?'':' open'}><summary>${br(d.dia)}</summary><div style="gap:0">${d.p.map(x=>{const o=a&&a.p.find(y=>y.id===x.id),df=o&&o.v!=null?x.v-o.v:0;return `<div class="l"><span>${esc(x.nome)}</span><b>${R(x.v)}${df?` <span class="${df>0?'falta':'ok'}">${df>0?'▲':'▼'} ${R(Math.abs(df))}</span>`:''}</b></div>`}).join('')}</div></details>`}).join('')}
+const uTxt=m=>{const u=un(m);return u==null?'<span class="falta">falta o preço</span>':`<b class="n">R$ ${u.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})} por ${esc(m.un||'unidade')}</b>`};
+function dCustos(){
+  $('mats').innerHTML=S.materiais.map((m,i)=>`<div class="mat"><label for="mn${i}">Nome<input id="mn${i}" data-mi="${i}" data-k="nome" value="${esc(m.nome)}"></label><div class="g3"><label for="mp${i}">Paguei (R$)<input id="mp${i}" data-mi="${i}" data-k="pago" inputmode="decimal" value="${V(m.pago)}"></label><label for="mq${i}">Veio<input id="mq${i}" data-mi="${i}" data-k="qtd" inputmode="decimal" value="${V(m.qtd)}"></label><label for="mu${i}">Unidade<input id="mu${i}" data-mi="${i}" data-k="un" value="${esc(m.un)}"></label></div><div class="p"><span id="uu${i}">${uTxt(m)}</span><button class="x" data-mx="${i}">Tirar</button></div></div>`).join('');
+  $('ferr').innerHTML=S.cfg.ferr.map((f,i)=>`<div class="mat"><label for="en${i}">Ferramenta<input id="en${i}" data-ei="${i}" data-k="nome" value="${esc(f.nome)}"></label><div class="g2"><label for="ew${i}">Potência (watts)<input id="ew${i}" data-ei="${i}" data-k="w" inputmode="numeric" value="${V(f.w)}"></label><label for="eh${i}">Horas por dia<input id="eh${i}" data-ei="${i}" data-k="h" inputmode="decimal" value="${V(f.h)}"></label><label for="ev${i}">Preço de uma nova (R$)<input id="ev${i}" data-ei="${i}" data-k="valor" inputmode="decimal" value="${V(f.valor)}"></label><label for="ea${i}">Dura quantos anos<input id="ea${i}" data-ei="${i}" data-k="anos" inputmode="decimal" value="${V(f.anos)}"></label></div><button class="x" data-ex="${i}" style="justify-self:end">Tirar</button></div>`).join('');
+  $('fixos').innerHTML=S.cfg.fixos.map((f,i)=>`<div class="it" style="margin-bottom:8px"><input id="fn${i}" data-fi="${i}" data-k="nome" value="${esc(f.nome)}" placeholder="Nome" aria-label="Nome do custo"><input id="fv${i}" data-fi="${i}" data-k="valor" inputmode="decimal" value="${V(f.valor)}" placeholder="R$" aria-label="Valor por mês"><button class="x" data-fx="${i}" aria-label="Tirar custo">×</button></div>`).join('');
+  for(const e of document.querySelectorAll('[data-c]'))e.value=e.dataset.c==='regime'?S.cfg.regime:V(S.cfg[e.dataset.c]);dFix()}
+function dFix(){const c=S.cfg,t=fixoMes()+(c.regime==='mei'?c.das||0:0);
+  const pm=pecasMes(),mm=minMedio(),e=energiaDia(),ed=e*(c.kwh||0);
+  const dg=desgasteMes();$('enTxt').innerHTML=`Energia:  ${N(e)} kWh por dia: <b>${R(ed)}</b> por dia, ${R(ed*(c.diasMes||0))} por mês${c.caixasDia>0?` e <b>${R(ed/c.caixasDia)}</b> por caixa`:''}.<br>Desgaste: ${R(dg)} por mês${c.caixasDia>0&&c.diasMes>0?`, ou <b>${R(dg/c.caixasDia/c.diasMes)}</b> por caixa`:''}.`;
+  $('prodTxt').innerHTML=pm>0?`São <b>${N(c.caixasDia*c.diasMes,0)} caixas</b> por mês, ou ${N(pm,0)} peças.${mm!=null?` Cada peça leva em média <b>${N(mm,1)} minutos</b> de trabalho.`:' <span class="falta">Diga quantas pessoas produzem para achar o tempo por peça.</span>'}`:'<span class="falta">Diga quantas caixas faz por dia.</span>';
+  $('fixUn').innerHTML=pm>0?`Cada peça paga <b class="n">${R(t/pm)}</b> ${c.regime==='mei'?'de custos do mês e DAS':'de custos do mês'}.`:'<span class="falta">Preencha a produção acima.</span>';
+  $('l-das').hidden=c.regime!=='mei';$('l-aliq').hidden=!(c.regime==='simples'||c.regime==='outro');
+  $('regTxt').textContent={mei:'R$ 82,05 é o DAS de 2026 para indústria e comércio. Ele muda em janeiro, junto com o salário mínimo: troque quando sair o novo valor.',simples:'Para quem fabrica (Anexo II), a primeira faixa é 4,5%, até R$ 180 mil de venda por ano.',outro:'Coloque a porcentagem que o contador passar.',nenhum:'O preço sai sem nenhum imposto sobre a venda.'}[c.regime];dFat()}
+// faturamento estimado no ano, se vender tudo o que produz, na média dos modelos com preço
+const FAIXAS=[[180e3,4.5,0],[360e3,7.8,5940],[720e3,10,13860],[1.8e6,11.2,22500],[3.6e6,14.7,85500],[4.8e6,30,720e3]];
+function dFat(){const c=S.cfg,cx=(c.caixasDia||0)*(c.diasMes||0)*12,ks=S.modelos.map(m=>caixa(m).preco).filter(x=>x!=null),el=$('fatTxt');el.className='dica';
+  if(!cx||c.regime==='outro'){el.textContent='';return}
+  const f=ks.length?cx*ks.reduce((a,b)=>a+b,0)/ks.length:null;
+  if(c.regime==='nenhum'){if(f==null){el.textContent='';return}const x=FAIXAS.find(x=>f<=x[0]);el.className='falta';el.textContent=`Vendendo tudo, seriam cerca de ${R(f)} por ano. ${f>81e3?'Isso passa do limite do MEI (R$ 81.000,00)':'Isso cabe no MEI (até R$ 81.000,00)'}${f>81e3&&x?` e no Simples daria perto de ${N((f*x[1]/100-x[2])/f*100,2)}% de imposto`:''}. Fale com um contador antes de vender todo mês.`;return}
+  if(c.regime==='mei'){if(f!=null&&f>81e3){el.className='falta';el.textContent=`Atenção: vendendo tudo, seriam cerca de ${R(f)} por ano. O limite do MEI é R$ 81.000,00. Veja com o contador se precisa ir para o Simples.`}
+    else el.textContent=f!=null?`Vendendo tudo, seriam cerca de ${R(f)} por ano. O limite do MEI é R$ 81.000,00.`:`São ${N(cx,0)} caixas por ano. O limite do MEI (R$ 81.000,00) só basta se a caixa completa custar até ${R(81e3/cx)}.`}
+  else if(f!=null){const x=FAIXAS.find(x=>f<=x[0]);el.textContent=x?`Vendendo tudo, seriam cerca de ${R(f)} por ano. Nessa faixa do Anexo II, a alíquota efetiva fica perto de ${N((f*x[1]/100-x[2])/f*100,2)}%.`:'Vendendo tudo, passaria do limite do Simples.'}else el.textContent=''}
+const linhasOrc=()=>S.modelos.flatMap(m=>{const k=caixa(m);return[{m,p:{nome:'Caixa completa'},c:{preco:k.preco,custo:k.custo||0,ok:k.lucro!=null},q:S.orc.q['kit:'+m.id]||0},...m.pecas.map(p=>({m,p,c:conta(p),q:S.orc.q[p.id]||0}))]});
+function dOrc(){$('oCli').value=S.orc.cli;$('oDesc').value=V(S.orc.desc);$('oFrete').value=V(S.orc.frete);
+  const abertos=new Set([...document.querySelectorAll('#oIt details[open]')].map(d=>d.dataset.av));
+  const item=(i,nome,preco,rot)=>`<div class="q" data-l="${esc(i)}"><div class="no"><span>${esc(nome)}</span><b>${preco!=null?R(preco):'sem preço'}</b></div><div class="ct"><button data-q="${esc(i)}" data-d="-1" aria-label="Menos ${esc(rot)}">−</button><input id="q-${esc(i)}" data-qi="${esc(i)}" inputmode="numeric" value="${S.orc.q[i]||0}" aria-label="Quantidade de ${esc(rot)}"><button data-q="${esc(i)}" data-d="1" aria-label="Mais ${esc(rot)}">+</button></div></div>`;
+  $('oIt').innerHTML=S.modelos.map(m=>`<div class="cx"><h3>Caixa ${esc(m.nome)}<span data-sub="${esc(m.id)}"></span></h3><div class="in">${item('kit:'+m.id,'Caixa completa',caixa(m).preco,'caixa completa '+m.nome)}<details data-av="${esc(m.id)}"${abertos.has(m.id)||m.pecas.some(p=>S.orc.q[p.id]>0)?' open':''}><summary>Peças avulsas</summary><div>${m.pecas.map(p=>item(p.id,p.nome,conta(p).preco,p.nome+' '+m.nome)).join('')}</div></details></div></div>`).join('');dOrcRes()}
+function somaOrc(){const l=linhasOrc().filter(x=>x.q>0),t=pct(),sub=l.reduce((s,x)=>s+(x.c.preco||0)*x.q,0),desc=sub*Math.min(S.orc.desc||0,100)/100,fr=S.orc.frete||0,total=sub-desc+fr;
+  return{l,sub,desc,fr,total,semPreco:l.some(x=>x.c.preco==null),ok:l.every(x=>x.c.ok),lucro:total*(1-t.imp-t.car)-fr-l.reduce((s,x)=>s+x.c.custo*x.q,0)}}
+function dOrcRes(){const o=somaOrc();
+  for(const e of document.querySelectorAll('#oIt [data-l]'))e.classList.toggle('on',S.orc.q[e.dataset.l]>0);
+  for(const e of document.querySelectorAll('#oIt [data-sub]')){const l=o.l.filter(x=>x.m.id===e.dataset.sub);e.textContent=l.length?R(l.reduce((t,x)=>t+(x.c.preco||0)*x.q,0)):''}
+  $('oRes').innerHTML=!o.l.length?'<p>Escolha as peças para ver o total.</p>':`<div class="l"><span>Peças</span><b>${R(o.sub)}</b></div>${o.desc?`<div class="l"><span>Desconto</span><b>− ${R(o.desc)}</b></div>`:''}${o.fr?`<div class="l"><span>Frete</span><b>${R(o.fr)}</b></div>`:''}<div class="l t"><span>Total</span><b>${R(o.total)}</b></div>${o.semPreco?'<p class="falta">Tem peça sem preço neste orçamento.</p>':o.ok?`<div class="l"><span>${o.lucro<0?'Prejuízo':'Lucro'} (não vai na mensagem)</span><b class="${o.lucro<0?'falta':'ok'}">${R(Math.abs(o.lucro))}</b></div>`:'<p class="dica">O lucro aparece quando os custos estiverem completos.</p>'}`}
+function dCopia(){const u=ler(KB);$('bkUlt').textContent=typeof u==='string'?'Última cópia em arquivo: '+hora(u):'Ainda não foi feita nenhuma cópia em arquivo.';$('bkVolta').hidden=!valido(ler(KV));
+  const l=arr(ler(KA)).filter(x=>x&&x.dia&&valido(x.dados));$('autos').innerHTML=l.length?l.map((x,i)=>`<div class="l" style="align-items:center"><span>${esc(br(x.dia))}</span><button class="b c" data-au="${i}">Restaurar</button></div>`).join(''):'<p class="dica">A primeira aparece no próximo dia de uso.</p>'}
+const confere=k=>{S.est=S.est.filter(x=>x!==k)};
+function dEst(){const l=S.est;$('estBox').hidden=!l.length;$('estBox').innerHTML=`<h2>Preço de partida</h2><p>Estes valores ainda são estimativa: <b>${l.map(k=>EST[k]).join(', ')}</b>. Some daqui o que você trocar pelo valor real.</p><button class="b c" data-ir="custos">Conferir em Custos</button>${l.includes('perda')?'<p class="dica">A perda no corte fica dentro de cada peça.</p>':''}`}
+/* ajuda: refaz a conta de uma caixa completa, passo a passo */
+function dAjuda(){const m=modelo(),c=S.cfg,kit=noKit(m),n=kit.reduce((s,p)=>s+p.kit,0),pm=pecasMes(),E=k=>S.est.includes(k),mad=madeira(),L=[];
+  $('ajMods').innerHTML=S.modelos.map(x=>`<button data-m="${esc(x.id)}" aria-pressed="${x===m}">${esc(x.nome)}</button>`).join('');
+  $('ajTit').textContent=`De onde vem o custo da ${m.nome}`;
+  const add=(t,v,est,...ps)=>L.push(`<div class="aj"><div class="c"><span>${esc(t)}</span><b>${v==null?'falta dado':R(v)}</b></div>${est==null?'':`<span class="sel${est?'':' i'}">${est?'Estimativa':'Informado'}</span>`}${ps.filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`);
+  const vol=kit.reduce((s,p)=>s+(gasto(p)||0)*p.kit,0);
+  if(mad&&vol>0)add(mad.nome,un(mad)==null?null:vol*un(mad),E('perda'),`${N(vol,6)} ${mad.un} por caixa${un(mad)!=null?` x ${R(un(mad))} por ${mad.un}`:''}.`,`O volume sai das medidas: ${kit.map(p=>p.tipo==='tampa'||p.tipo==='fundo'?`${p.nome.toLowerCase()} com chapa de ${N(p.esp||0)} cm e ${N(p.nRip)} ripas de ${N(p.rip)}x${N(p.rip)} cm`:`${p.nome.toLowerCase()} com ${N(p.alt||0)} cm de altura e parede de ${N(p.esp||0)} cm`).join('; ')}.`,`Já soma ${N(c.perda||0)}% de perda no corte.${E('perda')?' As medidas e o preço são informados; a perda é estimativa.':''}`);
+  const usa=new Map();for(const p of kit)for(const [i,q] of p.itens)usa.set(i,(usa.get(i)||0)+(q||0)*p.kit);
+  for(const [i,q] of usa){const x=S.materiais.find(y=>y.id===i);if(!x)continue;const u=un(x);
+    add(x.nome,u==null?null:u*q,E(i),i==='verniz'?`${R(x.pago||0)} o galão, que pinta ${N(x.qtd||0)} caixas.`:`${N(q,4)} ${x.un} por caixa${u!=null?`. ${R(x.pago)} por ${N(x.qtd)} ${x.un}, ou R$ ${u.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})} cada`:''}.`,E(i)&&i==='parafuso'?'A quantidade é informada; o preço é estimativa.':'')}
+  const mi=kit.reduce((s,p)=>s+(minDe(p)||0)*p.kit,0),propr=kit.some(p=>p.min!=null);
+  add('Mão de obra',c.hora==null||kit.some(p=>minDe(p)==null)?null:mi/60*c.hora,E('hora'),propr?'Usa os minutos digitados nas peças e a média nas outras.':`${N(c.pessoas||0)} ${c.pessoas===1?'pessoa':'pessoas'} x ${N(c.horas||0)} horas ÷ ${N(c.caixasDia||0)} caixas por dia.`,`Dá ${N(mi,1)} minutos por caixa x ${R(c.hora||0)} por hora.`,c.hora!=null?`Trabalhando ${N(c.horas||0)} horas em ${N(c.diasMes||0)} dias, essa hora dá ${R(c.hora*(c.horas||0)*(c.diasMes||0))} por mês por pessoa, sem férias, 13º ou INSS.`:'',E('hora')?'A produção é informada; as horas por dia e o valor da hora são estimativa.':'');
+  const rat=v=>pm>0?v/pm*n:null,cx=`dividido por ${N((c.caixasDia||0)*(c.diasMes||0),0)} caixas por mês`,en=energiaDia()*(c.kwh||0)*(c.diasMes||0),lig=c.ferr.filter(f=>f.w>0&&f.h>0),de=c.ferr.filter(f=>f.valor>0&&f.anos>0),fi=c.fixos.filter(f=>f.valor>0);
+  if(lig.length)add('Energia',rat(en),E('ferr'),lig.map(f=>`${f.nome}: ${N(f.w)} W x ${N(f.h)} h`).join('; ')+'.',`São ${N(energiaDia())} kWh por dia a ${R(c.kwh||0)}. Dá ${R(en)} por mês, ${cx}.`);
+  if(de.length)add('Desgaste das máquinas',rat(desgasteMes()),E('desgaste'),'Preço de uma nova dividido pelo tempo que dura: '+de.map(f=>`${f.nome} ${R(f.valor)} em ${N(f.anos)} anos`).join('; ')+'.',`Dá ${R(desgasteMes())} por mês, ${cx}.`);
+  for(const f of fi)add(f.nome||'Outro custo',rat(f.valor),E(f.id),`${R(f.valor)} por mês, ${cx}.`);
+  if(c.regime==='mei'&&c.das!=null)add('DAS do MEI',rat(c.das),null,`${R(c.das)} por mês, ${cx}.`);
+  const k=caixa(m),t=pct(),tx=(k.preco||0)*(t.imp+t.car);
+  L.push(`<div class="l t"><span>Custo da caixa</span><b>${k.custo==null?'falta dado':R(k.custo)}</b></div>`);
+  if(k.preco!=null)add('Valor de venda',k.preco,null,m.venda!=null?'É o valor que está na aba Preços para a caixa completa.':'Custo mais a porcentagem.');
+  add('Imposto e taxa de venda',tx,null,c.regime==='nenhum'?'Sem CNPJ por enquanto, então nenhum imposto entra na conta. Quando abrir, mude em Custos.':c.regime==='mei'?'O MEI paga um valor fixo por mês, que já está no custo.':`${N(t.imp*100)}% de imposto sobre a venda.`,t.car>0?`${N(t.car*100)}% de taxa de cartão ou site.`:'');
+  if(k.lucro!=null)L.push(`<div class="l t"><span>${k.lucro<0?'Prejuízo':'Lucro'} por caixa</span><b class="${k.lucro<0?'falta':'ok'}">${R(Math.abs(k.lucro))}</b></div>`);
+  $('ajConta').innerHTML=L.join('')}
+$('ajMods').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;trocaModelo(b.dataset.m);tudo()});
+function mudou(){dFat();dPilha();dRes();dOrcRes();salvar();dHist()}
+function tudo(){if(!S.modelos.some(m=>m.id===mSel))mSel=S.modelos[0].id;dPilha();dPeca();dHist();dCustos();dOrc();dCopia();dAjuda()}
+
+/* abas */
+const ABAS=['precos','custos','orcamento','copia','ajuda'];
+function abre(a){if(!ABAS.includes(a))a='precos';for(const x of ABAS)$('a-'+x).hidden=x!==a;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.aba===a);$('cxTxt').hidden=true;tudo()}
+const vai=a=>{abre(a);scrollTo(0,0);try{history.replaceState(null,'','#'+a)}catch(e){}};
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-aba]');if(b)vai(b.dataset.aba)});
+addEventListener('hashchange',()=>abre(location.hash.slice(1)));
+$('estBox').addEventListener('click',e=>{if(e.target.closest('[data-ir]'))vai('custos')});
+function duas(b,f){if(b.dataset.ok){f();return}const t=b.textContent;b.dataset.ok=1;b.textContent='Toque de novo';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=t}},4000)}
+
+/* preços */
+const venda=v=>{modelo().venda=v;mudou();dOrc()};
+const porc=v=>{const c=custoCaixa(modelo());if(v==null||c==null)return;venda(Math.round(c*(1+v/100)/liq()*100)/100)};
+$('kVen').addEventListener('input',e=>venda(num(e.target.value)));
+for(const i of ['kVen','pcV'])$(i).addEventListener('blur',()=>setTimeout(dPilha));
+$('pcV').addEventListener('input',e=>porc(num(e.target.value)));
+for(const [b,d] of [['pcMe',-5],['pcMa',5]])$(b).addEventListener('click',()=>{const f=sobre(modelo());if(f!=null)porc(Math.max(0,Math.round(f*100)+d))});
+$('mods').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;trocaModelo(b.dataset.m);dPilha();dPeca()});
+$('pilha').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const tira=pSel===b.dataset.p;pSel=tira?null:b.dataset.p;dPilha();dPeca();if(!tira)$('peca').scrollIntoView({block:'start'})});
+$('pilha').addEventListener('keydown',e=>{const b=e.target.closest('[data-p]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();b.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('addPeca').addEventListener('click',()=>{const p={id:id(),tipo:'outra',rip:4,nRip:2,nome:'Peça nova',itens:[],min:null,alt:null,esp:4,espB:4,base:0,preco:null,kit:0};modelo().pecas.splice(modelo().pecas[0]?.tipo==='tampa'?1:0,0,p);pSel=p.id;dPeca();mudou();dOrc();$('peca').scrollIntoView({block:'start'})});
+$('peca').addEventListener('input',e=>{const t=e.target,p=peca();
+  if(t.dataset.f){p[t.dataset.f]=num(t.value);if(['base','kit','rip','nRip'].includes(t.dataset.f))p[t.dataset.f]??=0}
+  else if(t.dataset.t)p.nome=t.value;else if(t.dataset.iq){p.itens[+t.dataset.iq][1]=num(t.value)}else if(t.dataset.im)p.itens[+t.dataset.im][0]=t.value;else if(t.id==='p-perda'){S.cfg.perda=num(t.value);confere('perda')}else return;mudou()});
+$('peca').addEventListener('click',e=>{const x=e.target.closest('[data-ix]'),b=e.target.closest('[data-a]'),p=peca();
+  if(x){p.itens.splice(+x.dataset.ix,1);dPeca();mudou();return}if(!b)return;const a=b.dataset.a;
+  if(a==='item'){const m=S.materiais.find(m=>!p.itens.some(i=>i[0]===m.id))||S.materiais[0];if(!m){vai('custos');return}p.itens.push([m.id,null]);dPeca();mudou();$('iq'+(p.itens.length-1)).focus()}
+  if(a==='igual')duas(b,()=>{let n=0;for(const m of S.modelos)if(m!==modelo()){const o=m.pecas.find(o=>o.nome.trim().toLowerCase()===p.nome.trim().toLowerCase());if(o){o.itens=copia(p.itens);o.rip=p.rip;o.nRip=p.nRip;o.min=p.min;o.alt=p.alt;o.esp=p.esp;o.espB=p.espB;o.base=p.base;n++}}mudou();delete b.dataset.ok;b.textContent='Copiar materiais e tempo para os outros modelos';$('avP').textContent=n?'Copiado. Agora ajuste as quantidades de cada tamanho.':'Nenhum outro modelo tem peça com esse nome.'});
+  if(a==='apagar')duas(b,()=>{const m=modelo();m.pecas=m.pecas.filter(o=>o!==p);delete S.orc.q[p.id];pSel=null;mudou();tudo()})});
+
+/* custos */
+$('a-custos').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.mi){const m=S.materiais[+d.mi];if(d.k!=='nome')confere(m.id);m[d.k]=d.k==='pago'||d.k==='qtd'?num(t.value):t.value;$('uu'+d.mi).innerHTML=uTxt(m)}
+  else if(d.ei){S.cfg.ferr[+d.ei][d.k]=d.k==='nome'?t.value:num(t.value);confere(d.k==='valor'||d.k==='anos'?'desgaste':'ferr');dFix()}
+  else if(d.fi){confere(S.cfg.fixos[+d.fi].id);S.cfg.fixos[+d.fi][d.k]=d.k==='valor'?num(t.value):t.value;dFix()}
+  else if(d.c){confere(d.c);S.cfg[d.c]=d.c==='regime'?t.value:num(t.value);dFix()}else return;mudou()});
+$('a-custos').addEventListener('click',e=>{const m=e.target.closest('[data-mx]'),f=e.target.closest('[data-fx]');
+  if(m)duas(m,()=>{const o=S.materiais.splice(+m.dataset.mx,1)[0];for(const x of S.modelos)for(const p of x.pecas)p.itens=p.itens.filter(i=>i[0]!==o.id);dCustos();mudou()});
+  const x=e.target.closest('[data-ex]');if(x)duas(x,()=>{S.cfg.ferr.splice(+x.dataset.ex,1);confere('ferr');dCustos();mudou()});
+  if(f){S.cfg.fixos.splice(+f.dataset.fx,1);dCustos();mudou()}});
+$('addMat').addEventListener('click',()=>{S.materiais.push({id:id(),nome:'',un:'un',pago:null,qtd:null});dCustos();mudou();$('mn'+(S.materiais.length-1)).focus()});
+$('addFerr').addEventListener('click',()=>{S.cfg.ferr.push({id:id(),nome:'',w:null,h:null,valor:null,anos:null});dCustos();mudou();$('en'+(S.cfg.ferr.length-1)).focus()});
+$('addFixo').addEventListener('click',()=>{S.cfg.fixos.push({id:id(),nome:'',valor:null});dCustos();mudou();$('fn'+(S.cfg.fixos.length-1)).focus()});
+
+/* orçamento */
+$('oIt').addEventListener('click',e=>{const b=e.target.closest('[data-q]'),q=S.orc.q;
+  if(b){q[b.dataset.q]=Math.max(0,(q[b.dataset.q]||0)+ +b.dataset.d);$('q-'+b.dataset.q).value=q[b.dataset.q]}
+  else return;dOrcRes();salvar()});
+$('a-orcamento').addEventListener('input',e=>{const t=e.target;if(t.dataset.qi)S.orc.q[t.dataset.qi]=Math.floor(num(t.value)||0);else if(t.id==='oCli')S.orc.cli=t.value;else if(t.id==='oDesc')S.orc.desc=num(t.value);else if(t.id==='oFrete')S.orc.frete=num(t.value);else return;dOrcRes();salvar()});
+$('oLimpa').addEventListener('click',e=>duas(e.target,()=>{S.orc={cli:'',desc:null,frete:null,q:{}};delete e.target.dataset.ok;e.target.textContent='Limpar orçamento';dOrc();salvar()}));
+async function copiar(t,av){$('txt').value=t;$('cxTxt').hidden=false;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{$('txt').focus();$('txt').select();ok=document.execCommand('copy')}catch(e){}}$(av).textContent=ok?'Copiado. Agora é só colar no WhatsApp.':'O texto está logo abaixo para copiar.'}
+$('oCop').addEventListener('click',()=>{const o=somaOrc();if(!o.l.length||o.semPreco){$('avOrc').textContent=o.l.length?'Complete o preço das peças antes de copiar.':'Escolha as peças primeiro.';return}
+  copiar(['*Orçamento de caixas de abelha*',S.orc.cli?'Cliente: '+S.orc.cli:'','Data: '+br(hoje()),'',...o.l.map(x=>`${x.q} x ${x.p.nome} ${x.m.nome} (${R(x.c.preco)}) = ${R(x.c.preco*x.q)}`),'',o.desc?'Desconto: '+R(o.desc):'',o.fr?'Frete: '+R(o.fr):'','*Total: '+R(o.total)+'*'].filter((x,i,a)=>x||a[i-1]).join('\n'),'avOrc')});
+$('copTab').addEventListener('click',()=>{const t=['*Caixas de abelha* - preços de '+br(hoje()),''];let n=0;for(const m of S.modelos){const l=m.pecas.map(p=>[p,conta(p).preco]).filter(x=>x[1]!=null);if(!l.length)continue;n++;t.push('*Modelo '+m.nome+'*');for(const [p,v] of l)t.push(p.nome+': '+R(v));const k=caixa(m).preco;if(k!=null)t.push('*Caixa completa: '+R(k)+'*');t.push('')}if(!n){$('avTab').textContent='Ainda não tem peça com preço.';return}copiar(t.join('\n').trim(),'avTab')});
+
+/* cópia e restauração */
+const aviso=(t,ruim)=>{$('bkAv').textContent=t;$('bkAv').className=ruim?'falta':'ok'};
+$('bkFaz').addEventListener('click',async()=>{
+  const txt=JSON.stringify({app:'caixas-de-abelha',versao:1,feitoEm:new Date().toISOString(),dados:S},null,1),nome='Copia caixas '+br(hoje()).replace(/\//g,'-')+'.json';
+  try{if(dlFn)await dlFn.save({filename:nome,data:txt});else{const f=new File([txt],nome,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
+    grava(KB,new Date().toISOString());dCopia();aviso('Cópia pronta. Confira se o arquivo está no WhatsApp ou em Arquivos.')}
+  catch(e){if(e&&(e.name==='AbortError'||e.code==='declined'))aviso('Cópia cancelada.',true);else aviso('Não deu para criar o arquivo aqui. Tente abrir no navegador.',true)}});
+let pend=null;
+function pede(d,q){pend=normal(d);$('bkTxt').textContent=`Cópia de ${q}: ${pend.materiais.length} materiais, ${pend.modelos.length} modelos e ${pend.historico.length} dias de histórico. Ela troca tudo o que está no app agora.`;$('bkConf').hidden=false;aviso('');$('bkConf').scrollIntoView({block:'center'})}
+$('bkAbre').addEventListener('click',()=>{$('bkArq').value='';$('bkArq').click()});
+$('bkArq').addEventListener('change',async()=>{const f=$('bkArq').files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(p.app!=='caixas-de-abelha'||!valido(p.dados))throw 0;pede(p.dados,new Date(p.feitoEm).toLocaleDateString('pt-BR'))}catch(e){pend=null;$('bkConf').hidden=true;aviso('Esse arquivo não é uma cópia deste app. Nada foi mudado.',true)}});
+$('autos').addEventListener('click',e=>{const b=e.target.closest('[data-au]');if(!b)return;const x=arr(ler(KA)).filter(x=>x&&x.dia&&valido(x.dados))[+b.dataset.au];if(x)pede(x.dados,br(x.dia))});
+$('bkNao').addEventListener('click',()=>{pend=null;$('bkConf').hidden=true});
+$('bkSim').addEventListener('click',()=>{if(!pend)return;if(!grava(KV,S)){/* segue: a troca foi confirmada */}S=pend;pend=null;$('bkConf').hidden=true;salvar();tudo();aviso('Cópia restaurada.')});
+$('bkVolta').addEventListener('click',()=>{const v=ler(KV);if(!valido(v))return;S=normal(v);try{localStorage.removeItem(KV)}catch(e){}salvar();tudo();aviso('Voltou como estava antes.')});
+
+/* início */
+if(S.salvoEm)status('Salvo '+hora(S.salvoEm));
+autoCopia();abre(location.hash.slice(1));
+if(window.claude&&claude.use){
+  claude.use('downloads').then(d=>{dlFn=d}).catch(()=>{});
+  claude.use('db').then(d=>{if(!d)return;db=d;db.doc('estado/atual').onSnapshot(s=>{
+    if(s.metadata&&s.metadata.fromCache)return;const r=s.exists?s.data():null;dbPronto=true;let v=null;try{v=r&&JSON.parse(r.json)}catch(e){}
+    const base=S;
+    if(valido(v)&&(!base.salvoEm||v.salvoEm>base.salvoEm)){const n=normal(v);grava(K,n);S=n;status('Salvo '+hora(S.salvoEm));autoCopia();tudo()}
+    else if(base.salvoEm&&(!v||base.salvoEm>v.salvoEm))nuvem()},()=>{})}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
