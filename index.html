@@ -180,10 +180,15 @@ const FERR=[['Serra circular',1500,2],['Desengrossadeira',1800,2],['Furadeira',6
 const MAQ={'serra circular':800,desengrossadeira:2800,furadeira:400,'tico-tico':400};
 // v9: perda no corte passa de 10% para 30%; quem já digitou outro valor não muda
 // v10: tampa chalé, variante opcional (kit 0: não entra na caixa comum). Medidas tiradas das fotos e do que foi informado
-function v10(d){if(d.v===10)return d;d.v=10;const tem=i=>d.materiais.some(m=>m.id===i);
+// v11: preço de venda da tampa chalé avulsa (30/12/2026); preço já digitado não muda
+// v12: caixa comum 15x15 passa de 90 para 80 e 20x20 de 110 para 100 (30/12/2026); outro preço já digitado não muda
+function v12(d){if(d.v===12)return d;d.v=12;if(d.cfg.caixasDia===20)d.cfg.caixasDia=10; // produção: 10 caixas por dia
+  const de={m15:[90,80],m20:[110,100]};for(const m of d.modelos)if(de[m.id]&&m.venda===de[m.id][0])m.venda=de[m.id][1];return d}
+function v11(d){if(d.v>=11)return v12(d);d.v=11;for(const m of d.modelos)for(const p of m.pecas)if(p.tipo==='chale')p.preco??={m12:35,m15:45,m20:55}[m.id]??null;return v12(d)}
+function v10(d){if(d.v>=10)return v11(d);d.v=10;const tem=i=>d.materiais.some(m=>m.id===i);
   for(const m of d.modelos)if(!m.pecas.some(p=>p.tipo==='chale')){const i=m.pecas.findIndex(p=>p.tipo==='tampa');
     m.pecas.splice(i+1,0,{id:m.id+'chale',tipo:'chale',nome:'Tampa chalé',itens:[['parafuso',20],['grampo',12],['verniz',1]].filter(x=>tem(x[0])),min:15,alt:null,esp:3,espB:2,rip:4,nRip:2,vAlt:4.5,aba:7,desce:6,base:0,preco:null,kit:0})}
-  d.est=[...new Set([...d.est,'chale'])];return d}
+  d.est=[...new Set([...d.est,'chale'])];return v11(d)}
 function v9(d){if(d.v>=9)return v10(d);d.v=9;if(d.cfg.perda==null||d.cfg.perda===10)d.cfg.perda=30;d.est=d.est.filter(k=>k!=='perda');return v10(d)}
 function v8(d){if(d.v>=8)return v9(d);d.v=8;const c=d.cfg;
   for(const f of c.ferr){const v=MAQ[f.nome.trim().toLowerCase()];if(v&&f.valor==null){f.valor=v;f.anos??=5}}
@@ -223,7 +228,7 @@ const arr=v=>Array.isArray(v)?v:[];
 function valido(d){return !!d&&typeof d==='object'&&Array.isArray(d.materiais)&&Array.isArray(d.modelos)&&d.modelos.length>0&&!!d.cfg}
 // formas de pagamento: ficam guardadas de um orçamento para o outro
 const normPag=p=>{p=p&&typeof p==='object'?p:{};return{pix:p.pix!==false,debito:p.debito!==false,credito:p.credito!==false,descPix:nn(p.descPix),chave:tx(p.chave),max:'max' in p?nn(p.max):5,min:'min' in p?nn(p.min):50,dias:nn(p.dias)}};
-function normal(d){const c=d.cfg||{},o=d.orc||{};return v2({chale:d.chale===true,pag:normPag(d.pag),v:[2,3,4,5,6,7,8,9,10].includes(d.v)?d.v:1,est:arr(d.est).filter(k=>k in EST),salvoEm:typeof d.salvoEm==='string'?d.salvoEm:null,
+function normal(d){const c=d.cfg||{},o=d.orc||{};return v2({chale:d.chale===true,pag:normPag(d.pag),v:[2,3,4,5,6,7,8,9,10,11,12].includes(d.v)?d.v:1,est:arr(d.est).filter(k=>k in EST),salvoEm:typeof d.salvoEm==='string'?d.salvoEm:null,
   materiais:arr(d.materiais).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),un:tx(m.un),pago:nn(m.pago),qtd:nn(m.qtd)})).map(m=>m.id==='madeira'&&m.un==='m²'&&m.pago==null?{...m,nome:'Madeira (pinus ou eucalipto)',un:'m³',pago:1000,qtd:1}:m),
   modelos:arr(d.modelos).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),lado:nn(m.lado)||12,venda:nn(m.venda),vendaCh:nn(m.vendaCh),pecas:arr(m.pecas).map(p=>({id:tx(p.id)||id(),tipo:['modulo','tampa','fundo','outra','chale'].includes(p.tipo)?p.tipo:'modulo',vAlt:nn(p.vAlt)??4.5,aba:nn(p.aba)??7,desce:nn(p.desce)??6,rip:nn(p.rip)??4,nRip:nn(p.nRip)??2,nome:tx(p.nome),itens:arr(p.itens).map(i=>[tx(i&&i[0]),nn(i&&i[1])]),min:nn(p.min),alt:nn(p.alt),esp:nn(p.esp)??4,base:nn(p.base)||0,espB:nn(p.espB)??nn(p.esp)??4,preco:nn(p.preco),kit:nn(p.kit)??1}))})),
   cfg:{kwh:nn(c.kwh),ferr:arr(c.ferr).map(f=>({id:tx(f.id)||id(),nome:tx(f.nome),w:nn(f.w),h:nn(f.h),valor:nn(f.valor),anos:nn(f.anos)})),hora:nn(c.hora),margem:nn(c.margem),fixos:arr(c.fixos).map(f=>({id:tx(f.id)||id(),nome:tx(f.nome),valor:nn(f.valor)})),caixasDia:'caixasDia' in c?nn(c.caixasDia):20,diasMes:'diasMes' in c?nn(c.diasMes):22,pessoas:nn(c.pessoas),horas:'horas' in c?nn(c.horas):8,regime:['mei','simples','outro','nenhum'].includes(c.regime)?c.regime:'mei',das:nn(c.das),aliq:nn(c.aliq),cartao:nn(c.cartao),perda:nn(c.perda)},
@@ -278,8 +283,8 @@ const liq=()=>1-pct().imp-pct().car;
 const custoCaixa=(m,ch=false)=>{const b=noKit(m,ch).map(p=>({k:qt(p),b:base(p)}));return b.length&&b.every(x=>x.b.okC)?b.reduce((s,x)=>s+x.b.custo*x.k,0):null};
 // quanto se cobra em cima do custo neste modelo (1 = 100%)
 function sobre(m){if(m.venda==null)return S.cfg.margem==null?null:S.cfg.margem/100;const c=custoCaixa(m);return c>0?m.venda*liq()/c-1:null}
-// sem preço digitado, a caixa com chalé cobra só a diferença de custo: mantém o mesmo lucro em reais da comum
-function caixaCh(m){const custo=custoCaixa(m,true),k=caixa(m),sug=m.vendaCh==null,preco=m.vendaCh??(custo!=null&&k.custo!=null&&k.preco!=null?Math.ceil(k.preco+(custo-k.custo)/liq()-1e-9):null);return{custo,preco,sug,lucro:custo==null||preco==null?null:preco*liq()-custo}}
+// sem preço digitado: caixa comum, menos a parte da tampa comum, mais o preço do chalé, arredondado para cima de 5 em 5 reais
+function caixaCh(m){const custo=custoCaixa(m,true),k=caixa(m),sug=m.vendaCh==null,t=m.pecas.find(p=>p.tipo==='tampa'&&p.kit>0),q=m.pecas.find(p=>p.tipo==='chale'),pt=t?conta(t).sug:0,pc=q?conta(q).preco:null,preco=m.vendaCh??(k.preco!=null&&pt!=null&&pc!=null?Math.ceil(Math.round((k.preco-pt+pc)*100)/500)*5:null);return{custo,preco,sug,pt,pc,comum:k.preco,lucro:custo==null||preco==null?null:preco*liq()-custo}}
 const caixaDe=(m,ch)=>ch?caixaCh(m):caixa(m), comCh=()=>S.chale&&temCh(modelo());
 function caixa(m){const custo=custoCaixa(m),v=noKit(m).map(p=>[conta(p).preco,p.kit]),preco=m.venda??(v.length&&v.every(x=>x[0]!=null)?v.reduce((s,x)=>s+x[0]*x[1],0):null);
   return{custo,preco,lucro:custo==null||preco==null?null:preco*liq()-custo}}
@@ -357,16 +362,16 @@ function iso(m){const F=foraDe(m),ch=comCh(),E=m.pecas.filter(p=>ch?p.tipo!=='ta
     k+=pol([[CX-a,y],[CX,y-b],[CX+a,y],[CX+a,y+h],[CX,y+b+h],[CX-a,y+h]],'none',' class="co"');
     if(p.tipo==='tampa')k+=ripas(p,y,['#f2c68c','#b06f35','#d29452']);}
     const tx=c.preco!=null?R(c.preco):'falta dado',cm=chapa?`${N(p.esp||0)} cm`:T?`${N(p.espB)} cm`:p.alt?`${N(p.alt)} cm`:'';
-    return `<g class="mod" role="button" tabindex="0" data-p="${esc(p.id)}" aria-pressed="${on}" aria-label="${esc(p.nome+', '+tx)}">${k}<path class="li" d="M${T?T.x:`${CX+a} ${y+h/2}`}L${lx} ${ey+27}" fill="none"/><rect class="et" x="${lx}" y="${ey}" width="${lw}" height="54" rx="10"/><text x="${lx+11}" y="${ey+20}" font-size="16">${esc(corta(p.nome||'Sem nome',12))}</text><text x="${lx+11}" y="${ey+44}" font-size="${c.preco==null||T&&tx.length>8?16:T?17:19}"${c.preco==null?' class="v"':''}>${tx}</text><text class="s" x="${lx+lw-10}" y="${ey+20}" text-anchor="end" font-size="13">${p.preco!=null?'digitado':cm}</text>${c.ok&&tx.length<10?`<text class="s" x="${lx+lw-10}" y="${ey+43}" text-anchor="end" font-size="12">custo ${c.custo.toFixed(2).replace('.',',')}</text>`:''}</g>`}).reverse().join('');
+    return `<g class="mod" role="button" tabindex="0" data-p="${esc(p.id)}" aria-pressed="${on}" aria-label="${esc(p.nome+', '+tx)}">${k}<path class="li" d="M${T?T.x:`${CX+a} ${y+h/2}`}L${lx} ${ey+27}" fill="none"/><rect class="et" x="${lx}" y="${ey}" width="${lw}" height="54" rx="10"/><text x="${lx+11}" y="${ey+20}" font-size="16">${esc(corta(p.nome||'Sem nome',12))}</text><text x="${lx+11}" y="${ey+44}" font-size="${c.preco==null||T&&tx.length>8?16:T?17:19}"${c.preco==null?' class="v"':''}>${tx}</text><text class="s" x="${lx+lw-10}" y="${ey+20}" text-anchor="end" font-size="13">${p.preco!=null&&!T?'digitado':cm}</text>${c.ok&&tx.length<10?`<text class="s" x="${lx+lw-10}" y="${ey+43}" text-anchor="end" font-size="12">custo ${c.custo.toFixed(2).replace('.',',')}</text>`:''}</g>`}).reverse().join('');
   return `<svg viewBox="0 0 360 ${alto.toFixed(0)}" role="group" aria-label="Caixa ${esc(m.nome)}${ch?' com chalé':''} em vista isométrica"><ellipse cx="${CX}" cy="${fim+3}" rx="${a*1.1}" ry="${b*1.06}" fill="#000" opacity=".13"/>${g}<text class="cota" x="${CX}" y="${alto-3}" text-anchor="middle">por fora ${N(F)} x ${N(F)} cm</text></svg>`}
 function dPilha(){const m=modelo();
   $('mods').innerHTML=S.modelos.map(x=>`<button data-m="${esc(x.id)}" aria-pressed="${x===m}">${esc(x.nome)}</button>`).join('');
   const ch=comCh();for(const i of ['tp','ajTp']){$(i).hidden=!temCh(m);$(i).innerHTML=['Tampa comum','Tampa chalé'].map((t,j)=>`<button data-ch="${j}" aria-pressed="${ch===!!j}">${t}</button>`).join('')}
-  const k=caixaDe(m,ch),f=k.custo>0&&k.preco!=null?k.preco*liq()/k.custo-1:sobre(m),tx=(k.preco||0)*(1-liq()),fixas=m.pecas.filter(p=>p.preco!=null).length;
+  const k=caixaDe(m,ch),f=k.custo>0&&k.preco!=null?k.preco*liq()/k.custo-1:sobre(m),tx=(k.preco||0)*(1-liq()),fixas=m.pecas.filter(p=>p.preco!=null&&p.tipo!=='chale').length;
   $('kTit').textContent=`Caixa ${m.nome} ${ch?'com chalé':'completa'}`;$('kCus').textContent=k.custo==null?'falta dado':R(k.custo);
   if(document.activeElement!==$('kVen'))$('kVen').value=k.preco==null?'':k.preco.toFixed(2).replace('.',',');
   if(document.activeElement!==$('pcV'))$('pcV').value=f==null?'':Math.round(f*100);
-  $('kit').innerHTML=k.lucro==null?(k.custo==null?'Complete as peças marcadas no desenho.':'Coloque o valor de venda ou a porcentagem.'):`<b class="${k.lucro<0?'falta':'ok'}">${k.lucro<0?'Prejuízo':'Lucro'} de ${R(Math.abs(k.lucro))}</b> por caixa${tx>0?`, já tirando ${R(tx)} de imposto e taxa`:''}.${S.est.length?' <span class="dica">O custo ainda tem estimativas.</span>':''}${ch&&k.sug?' <span class="dica">O valor de venda é uma sugestão: mantém o mesmo lucro da caixa com tampa comum.</span>':''}${fixas?' <span class="dica">Tem peça com preço avulso digitado.</span>':''}`;
+  $('kit').innerHTML=k.lucro==null?(k.custo==null?'Complete as peças marcadas no desenho.':'Coloque o valor de venda ou a porcentagem.'):`<b class="${k.lucro<0?'falta':'ok'}">${k.lucro<0?'Prejuízo':'Lucro'} de ${R(Math.abs(k.lucro))}</b> por caixa${tx>0?`, já tirando ${R(tx)} de imposto e taxa`:''}.${S.est.length?' <span class="dica">O custo ainda tem estimativas.</span>':''}${ch&&k.sug&&k.preco!=null?` <span class="dica">Venda: ${R(k.comum)} da caixa comum, menos ${R(k.pt)} da tampa comum, mais ${R(k.pc)} do chalé, arredondado para cima.</span>`:''}${fixas?' <span class="dica">Tem peça com preço avulso digitado.</span>':''}`;
   const foco=document.activeElement?.closest?.('.mod')?.dataset.p;$('pilha').innerHTML=iso(m);
   if(foco)[...document.querySelectorAll('.mod')].find(e=>e.dataset.p===foco)?.focus({preventScroll:true});
   dEst()}
@@ -383,7 +388,7 @@ function dRes(){const p=peca();if(!p||!$('pRes'))return;const c=conta(p);let h='
   if(c.falta.length)h+=`<p class="falta">Falta: ${esc(c.falta.join(', '))}.</p>`;
   if(c.ok&&c.preco!=null){const ks=Object.keys(CORES),tot=ks.reduce((s,k)=>s+Math.max(c[k],0),0)||1;
     h+=`<div class="barra" aria-hidden="true">${ks.map(k=>`<i style="width:${Math.max(c[k],0)/tot*100}%;background:${CORES[k][1]}"></i>`).join('')}</div><div class="leg" style="margin-top:8px">${ks.filter(k=>k==='lucro'||c[k]>0).map(k=>`<div class="l"><span><i style="background:${CORES[k][1]}"></i>${k==='lucro'&&c.lucro<0?'Prejuízo':CORES[k][0]}</span><b${k==='lucro'?` class="${c.lucro<0?'falta':'ok'}"`:''}>${R(Math.abs(c[k]))}</b></div>`).join('')}<div class="l t"><span>${p.preco!=null?'Preço digitado':'Valor de venda'}</span><b>${R(c.preco)}</b></div></div>`;
-    if(p.preco!=null)h+=`<p class="${c.lucro<0?'falta':'dica'}">${c.sug!=null?`Pela proporção da caixa completa, seria ${R(c.sug)}.`:''}</p>`;
+    if(p.preco!=null)h+=`<p class="${c.lucro<0?'falta':'dica'}">${c.sug!=null?`${p.tipo==='chale'?'Para ter o mesmo lucro da tampa comum, seria':'Pela proporção da caixa completa, seria'} ${R(c.sug)}.`:''}</p>`;
     else h+=`<p class="dica">${p.tipo==='chale'?'Preço da tampa comum mais a diferença de custo':'Preço proporcional ao valor da caixa completa'}. Para vender avulsa por outro valor, digite abaixo.</p>`}
   $('pRes').innerHTML=h;if($('chMed')){const F=foraDe(modelo()),q=chale(p,F);$('chMed').textContent=`Telhado a 45 graus. Cada lado tem ${N(q.agua,1)} x ${N(q.D,1)} cm, a base ${N(F)} x ${N(F)} cm. O telhado cobre ${N(2*q.W,1)} cm de largura.`}
   const a=gasto(p);$('area').innerHTML=a==null?(madeira()?'Coloque as medidas para calcular a madeira.':'Cadastre a madeira em Custos com a unidade m³.'):`Gasta <b>${N(a,6)} ${esc(madeira().un)}</b>, já com a perda${un(madeira())!=null?`: <b>${R(a*un(madeira()))}</b> de madeira`:''}.`}
@@ -463,7 +468,7 @@ function dAjuda(){const m=modelo(),c=S.cfg,ch=comCh(),kit=noKit(m,ch),n=kit.redu
   if(c.regime==='mei'&&c.das!=null)add('DAS do MEI',rat(c.das),null,`${R(c.das)} por mês, ${cx}.`);
   const k=caixaDe(m,ch),t=pct(),tx=(k.preco||0)*(t.imp+t.car);
   L.push(`<div class="l t"><span>Custo da caixa</span><b>${k.custo==null?'falta dado':R(k.custo)}</b></div>`);
-  if(k.preco!=null)add('Valor de venda',k.preco,null,(ch?m.vendaCh:m.venda)!=null?'É o valor que está na aba Preços para a caixa completa.':ch?'Sugestão: o preço da caixa comum mais a diferença de custo, em real cheio. Mantém o mesmo lucro.':'Custo mais a porcentagem.');
+  if(k.preco!=null)add('Valor de venda',k.preco,null,(ch?m.vendaCh:m.venda)!=null?'É o valor que está na aba Preços para a caixa completa.':ch?'Sugestão: o preço da caixa comum, menos a parte da tampa comum, mais o preço do chalé, arredondado para cima de 5 em 5 reais.':'Custo mais a porcentagem.');
   add('Imposto e taxa de venda',tx,null,c.regime==='nenhum'?'Sem CNPJ por enquanto, então nenhum imposto entra na conta. Quando abrir, mude em Custos.':c.regime==='mei'?'O MEI paga um valor fixo por mês, que já está no custo.':`${N(t.imp*100)}% de imposto sobre a venda.`,t.car>0?`${N(t.car*100)}% de taxa de cartão ou site.`:'');
   if(k.lucro!=null)L.push(`<div class="l t"><span>${k.lucro<0?'Prejuízo':'Lucro'} por caixa</span><b class="${k.lucro<0?'falta':'ok'}">${R(Math.abs(k.lucro))}</b></div>`);
   $('ajConta').innerHTML=L.join('')}
