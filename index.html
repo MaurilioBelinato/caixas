@@ -60,6 +60,7 @@ nav button[aria-current=true]{background:var(--mel);color:#2b1a08}
 .mod[aria-pressed=true] .et{fill:var(--mel);stroke:#2b1a08}.mod[aria-pressed=true] text{fill:#2b1a08}
 .mod .co{fill:none;stroke:none}.mod[aria-pressed=true] .co{stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .mod:focus-visible .et{stroke:var(--ink);stroke-width:4}.cota{fill:var(--soft);font-size:13px;font-weight:500}
+.tp{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}.tp button{font-size:18px;font-weight:700;min-height:52px}
 #res{margin-top:16px;background:var(--card);border-radius:16px;padding:16px;display:grid;gap:14px}
 .cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cv div{border-radius:12px;padding:10px 11px;background:var(--bg);border:2px solid var(--line)}.cv .ve{background:var(--mel);border-color:var(--mel);color:#2b1a08}
 .cv span{display:block;font-weight:500;font-size:16px}.cv b{font-size:clamp(20px,6.4vw,38px);font-weight:800;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -72,6 +73,7 @@ summary{font-weight:700;min-height:48px;display:list-item;padding:10px 0;cursor:
 details>div{display:grid;gap:12px}
 </style>
 <div class="mods" id="mods"></div>
+<div class="mods tp" id="tp" role="group" aria-label="Tipo de tampa"></div>
 <div id="res"><h2 id="kTit"></h2><div class="cv"><div><span>Custo</span><b id="kCus"></b></div><div class="ve"><label for="kVen">Valor de venda</label><span class="rs"><i>R$</i><input id="kVen" inputmode="decimal" autocomplete="off"></span></div></div>
 <div><label for="pcV">Porcentagem em cima do custo</label><div class="pc" style="margin-top:6px"><button id="pcMe" aria-label="Diminuir 5 por cento">−5</button><span><input id="pcV" inputmode="decimal" autocomplete="off"><i>%</i></span><button id="pcMa" aria-label="Aumentar 5 por cento">+5</button></div></div>
 <p id="kit"></p></div>
@@ -113,6 +115,13 @@ details>div{display:grid;gap:12px}
 <div class="cx"><h3>Cliente</h3><div class="in"><label for="oCli">Nome do cliente<input id="oCli" autocomplete="off"></label></div></div>
 <div id="oIt"></div>
 <div class="cx"><h3>Desconto e frete</h3><div class="in g2"><label for="oDesc">Desconto (%)<input id="oDesc" inputmode="decimal"></label><label for="oFrete">Frete (R$)<input id="oFrete" inputmode="decimal"></label></div></div>
+<style>.ck{display:flex;align-items:center;gap:12px;min-height:52px;font-size:19px;font-weight:700}.ck input{width:28px;height:28px;min-height:0;padding:0;accent-color:#1d6b3c;flex:none}.pg{border:2px solid var(--line);border-radius:12px;padding:4px 12px 12px;background:var(--card);display:grid;gap:10px}.pg.so{padding-bottom:4px}</style>
+<div class="cx"><h3>Pagamento</h3><div class="in">
+<div class="pg"><label class="ck" for="g-pix"><input type="checkbox" id="g-pix" data-g="pix">Pix</label><div class="g2"><label for="g-descPix">Desconto no Pix (%)<input id="g-descPix" data-g="descPix" inputmode="decimal"></label><label for="g-chave">Chave Pix<input id="g-chave" data-g="chave" autocomplete="off"></label></div></div>
+<div class="pg so"><label class="ck" for="g-debito"><input type="checkbox" id="g-debito" data-g="debito">Cartão de débito</label></div>
+<div class="pg"><label class="ck" for="g-credito"><input type="checkbox" id="g-credito" data-g="credito">Cartão de crédito</label><div class="g2"><label for="g-max">Parcelas até<input id="g-max" data-g="max" inputmode="numeric"></label><label for="g-min">Parcela mínima (R$)<input id="g-min" data-g="min" inputmode="decimal"></label></div><p class="dica" id="gTxt"></p></div>
+</div></div>
+<div class="cx"><h3>Recado</h3><div class="in"><label for="g-dias">Orçamento vale por quantos dias<input id="g-dias" data-g="dias" inputmode="numeric"></label><label for="oObs">Prazo de entrega ou outro recado<textarea id="oObs" rows="3" maxlength="400"></textarea></label></div></div>
 <div class="cx"><h3>Resumo</h3><div class="in"><div id="oRes"></div><div class="ac"><button class="b" id="oCop">Copiar para WhatsApp</button><button class="b c" id="oLimpa">Limpar orçamento</button></div><p class="ok" id="avOrc" role="status"></p></div></div>
 </section>
 
@@ -126,6 +135,7 @@ details>div{display:grid;gap:12px}
 <section id="a-ajuda" hidden>
 <style>.aj{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:5px}.aj .c{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-weight:700;font-size:20px}.aj .c b{margin-left:auto;white-space:nowrap}.aj p{font-size:17px}.sel{justify-self:start;font-size:15px;font-weight:700;border-radius:8px;padding:2px 10px;background:var(--mel);color:#2b1a08}.sel.i{background:none;box-shadow:inset 0 0 0 2px var(--verde);color:var(--verde)}#a-ajuda ol{margin:0;padding-left:24px;display:grid;gap:8px}</style>
 <div class="mods" id="ajMods"></div>
+<div class="mods tp" id="ajTp" role="group" aria-label="Tipo de tampa"></div>
 <div class="box"><h2 id="ajTit"></h2><p class="dica">As contas usam o que está no app agora. Se mudar um valor, esta explicação muda junto.</p><p><span class="sel i">Informado</span> veio de vocês ou já foi conferido. <span class="sel">Estimativa</span> é um valor de partida, sem pesquisa em loja, para trocar pelo real.</p><div id="ajConta"></div></div>
 <div class="box"><h2>Como acertar o custo</h2><ol><li><b>Tempo:</b> cronometre 10 caixas, do corte até ficarem prontas, e divida por 10.</li><li><b>Madeira:</b> conte quantas caixas saem de 1 m³ e ajuste a perda no corte.</li><li><b>Notas:</b> guarde as de parafuso, grampo e verniz e coloque quanto pagou e quanto veio.</li><li><b>Máquinas:</b> confira os watts na etiqueta e o preço de uma nova.</li></ol></div>
 <div class="box"><h2>Dúvidas comuns</h2>
@@ -155,7 +165,7 @@ const copia=o=>JSON.parse(JSON.stringify(o));
 
 const NOMES=['Melgueira','Sobreninho','Ninho']; // de cima para baixo, como na caixa
 // v2: tampa e fundo viram peças, medidas reais e estimativas de partida (marcadas em "est" até alguém conferir)
-const EST={desgaste:'preço e duração das máquinas',manut:'discos, lixas e manutenção',hora:'valor da hora',parafuso:'preço do parafuso',grampo:'preço e quantidade de grampo',cola:'preço e quantidade de cola',ferr:'potência e tempo das ferramentas',perda:'perda no corte',margem:'porcentagem de venda'};
+const EST={chale:'medidas, tempo e consumíveis do chalé',desgaste:'preço e duração das máquinas',manut:'discos, lixas e manutenção',hora:'valor da hora',parafuso:'preço do parafuso',grampo:'preço e quantidade de grampo',cola:'preço e quantidade de cola',ferr:'potência e tempo das ferramentas',perda:'perda no corte',margem:'porcentagem de venda'};
 const FERR=[['Serra circular',1500,2],['Desengrossadeira',1800,2],['Furadeira',600,1],['Tico-tico',500,.5]];
 // v3: módulos com grampo, parafuso só na tampa e no fundo; sai a cola que ninguém conferiu
 // v4: chapa da tampa e do fundo com 3 cm e ripas de 2x2 cm
@@ -165,7 +175,12 @@ const FERR=[['Serra circular',1500,2],['Desengrossadeira',1800,2],['Furadeira',6
 // v8: verniz (galão de R$ 190 para 150 caixas), desgaste das máquinas e gasto com disco e lixa
 const MAQ={'serra circular':800,desengrossadeira:2800,furadeira:400,'tico-tico':400};
 // v9: perda no corte passa de 10% para 30%; quem já digitou outro valor não muda
-function v9(d){if(d.v===9)return d;d.v=9;if(d.cfg.perda==null||d.cfg.perda===10)d.cfg.perda=30;d.est=d.est.filter(k=>k!=='perda');return d}
+// v10: tampa chalé, variante opcional (kit 0: não entra na caixa comum). Medidas tiradas das fotos e do que foi informado
+function v10(d){if(d.v===10)return d;d.v=10;const tem=i=>d.materiais.some(m=>m.id===i);
+  for(const m of d.modelos)if(!m.pecas.some(p=>p.tipo==='chale')){const i=m.pecas.findIndex(p=>p.tipo==='tampa');
+    m.pecas.splice(i+1,0,{id:m.id+'chale',tipo:'chale',nome:'Tampa chalé',itens:[['parafuso',20],['grampo',12],['verniz',1]].filter(x=>tem(x[0])),min:15,alt:null,esp:3,espB:2,rip:4,nRip:2,vAlt:4.5,aba:7,desce:6,base:0,preco:null,kit:0})}
+  d.est=[...new Set([...d.est,'chale'])];return d}
+function v9(d){if(d.v>=9)return v10(d);d.v=9;if(d.cfg.perda==null||d.cfg.perda===10)d.cfg.perda=30;d.est=d.est.filter(k=>k!=='perda');return v10(d)}
 function v8(d){if(d.v>=8)return v9(d);d.v=8;const c=d.cfg;
   for(const f of c.ferr){const v=MAQ[f.nome.trim().toLowerCase()];if(v&&f.valor==null){f.valor=v;f.anos??=5}}
   if(!c.ferr.some(f=>/grampeador/i.test(f.nome)))c.ferr.push({id:'grampeador',nome:'Grampeador',w:0,h:0,valor:300,anos:5});
@@ -185,7 +200,7 @@ function v3(d){if(d.v>=3)return v4(d);d.v=3;
   const usa=i=>d.modelos.some(m=>m.pecas.some(p=>p.itens.some(x=>x[0]===i))),sem=(i,ok)=>{if(ok&&!usa(i))d.materiais=d.materiais.filter(m=>m.id!==i)};
   sem('cola',d.est.includes('cola'));sem('acab',d.materiais.some(m=>m.id==='acab'&&m.pago==null));
   d.est=[...d.est.filter(k=>k!=='cola'),'grampo'];return v4(d)}
-function v2(d){if(d.v>=2)return v3(d);d.v=2;d.est=Object.keys(EST).filter(k=>!['grampo','desgaste','manut'].includes(k));const c=d.cfg;
+function v2(d){if(d.v>=2)return v3(d);d.v=2;d.est=Object.keys(EST).filter(k=>!['grampo','desgaste','manut','chale'].includes(k));const c=d.cfg;
   c.pessoas??=1;c.hora??=15;c.regime==='mei'&&(c.regime='nenhum');c.kwh??=1;c.ferr=FERR.map(([nome,w,h])=>({id:id(),nome,w,h}));c.fixos=c.fixos.filter(f=>f.valor!=null);
   for(const [i,pago,qtd] of [['parafuso',50,200],['cola',30,1]]){const m=d.materiais.find(m=>m.id===i);if(m&&m.pago==null){m.pago=pago;m.qtd??=qtd}}
   const mads=d.materiais.filter(ehMad).map(m=>m.id),tem=i=>d.materiais.some(m=>m.id===i),kit=n=>[['parafuso',n],['cola',.01]].filter(x=>tem(x[0]));
@@ -194,20 +209,22 @@ function v2(d){if(d.v>=2)return v3(d);d.v=2;d.est=Object.keys(EST).filter(k=>!['
     m.pecas=[nova('tampa','Tampa'),...m.pecas,nova('fundo','Fundo')]}
   return v3(d)}
 const ehMad=m=>/^m(³|3|²|2)$/i.test(m.un.trim());
-const inicial=()=>v2({salvoEm:null,
+const inicial=()=>v2({pag:normPag(null),salvoEm:null,
   materiais:[['madeira','Madeira (pinus ou eucalipto)','m³'],['parafuso','Parafuso','un'],['cola','Cola','kg'],['acab','Verniz ou tinta','litro']].map(([i,nome,un])=>({id:i,nome,un,pago:i==='madeira'?1000:null,qtd:i==='madeira'?1:null})),
   modelos:[12,15,20].map(l=>({id:'m'+l,nome:l+'x'+l,lado:l,pecas:NOMES.map((nome,i)=>({id:'m'+l+'p'+i,nome,itens:[],min:null,alt:null,esp:4,espB:4,base:0,preco:null,kit:1}))})),
   cfg:{hora:null,margem:30,fixos:[{id:'luz',nome:'Energia',valor:null}],caixasDia:20,diasMes:22,pessoas:null,horas:8,regime:'mei',das:82.05,aliq:null,cartao:null,perda:10},
-  historico:[],orc:{cli:'',desc:null,frete:null,q:{}}});
+  historico:[],orc:{cli:'',obs:'',desc:null,frete:null,q:{}}});
 const nn=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null, tx=v=>typeof v==='string'?v.slice(0,80):'';
 const arr=v=>Array.isArray(v)?v:[];
 function valido(d){return !!d&&typeof d==='object'&&Array.isArray(d.materiais)&&Array.isArray(d.modelos)&&d.modelos.length>0&&!!d.cfg}
-function normal(d){const c=d.cfg||{},o=d.orc||{};return v2({v:[2,3,4,5,6,7,8,9].includes(d.v)?d.v:1,est:arr(d.est).filter(k=>k in EST),salvoEm:typeof d.salvoEm==='string'?d.salvoEm:null,
+// formas de pagamento: ficam guardadas de um orçamento para o outro
+const normPag=p=>{p=p&&typeof p==='object'?p:{};return{pix:p.pix!==false,debito:p.debito!==false,credito:p.credito!==false,descPix:nn(p.descPix),chave:tx(p.chave),max:'max' in p?nn(p.max):5,min:'min' in p?nn(p.min):50,dias:nn(p.dias)}};
+function normal(d){const c=d.cfg||{},o=d.orc||{};return v2({chale:d.chale===true,pag:normPag(d.pag),v:[2,3,4,5,6,7,8,9,10].includes(d.v)?d.v:1,est:arr(d.est).filter(k=>k in EST),salvoEm:typeof d.salvoEm==='string'?d.salvoEm:null,
   materiais:arr(d.materiais).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),un:tx(m.un),pago:nn(m.pago),qtd:nn(m.qtd)})).map(m=>m.id==='madeira'&&m.un==='m²'&&m.pago==null?{...m,nome:'Madeira (pinus ou eucalipto)',un:'m³',pago:1000,qtd:1}:m),
-  modelos:arr(d.modelos).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),lado:nn(m.lado)||12,venda:nn(m.venda),pecas:arr(m.pecas).map(p=>({id:tx(p.id)||id(),tipo:['modulo','tampa','fundo','outra'].includes(p.tipo)?p.tipo:'modulo',rip:nn(p.rip)??4,nRip:nn(p.nRip)??2,nome:tx(p.nome),itens:arr(p.itens).map(i=>[tx(i&&i[0]),nn(i&&i[1])]),min:nn(p.min),alt:nn(p.alt),esp:nn(p.esp)??4,base:nn(p.base)||0,espB:nn(p.espB)??nn(p.esp)??4,preco:nn(p.preco),kit:nn(p.kit)??1}))})),
+  modelos:arr(d.modelos).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),lado:nn(m.lado)||12,venda:nn(m.venda),vendaCh:nn(m.vendaCh),pecas:arr(m.pecas).map(p=>({id:tx(p.id)||id(),tipo:['modulo','tampa','fundo','outra','chale'].includes(p.tipo)?p.tipo:'modulo',vAlt:nn(p.vAlt)??4.5,aba:nn(p.aba)??7,desce:nn(p.desce)??6,rip:nn(p.rip)??4,nRip:nn(p.nRip)??2,nome:tx(p.nome),itens:arr(p.itens).map(i=>[tx(i&&i[0]),nn(i&&i[1])]),min:nn(p.min),alt:nn(p.alt),esp:nn(p.esp)??4,base:nn(p.base)||0,espB:nn(p.espB)??nn(p.esp)??4,preco:nn(p.preco),kit:nn(p.kit)??1}))})),
   cfg:{kwh:nn(c.kwh),ferr:arr(c.ferr).map(f=>({id:tx(f.id)||id(),nome:tx(f.nome),w:nn(f.w),h:nn(f.h),valor:nn(f.valor),anos:nn(f.anos)})),hora:nn(c.hora),margem:nn(c.margem),fixos:arr(c.fixos).map(f=>({id:tx(f.id)||id(),nome:tx(f.nome),valor:nn(f.valor)})),caixasDia:'caixasDia' in c?nn(c.caixasDia):20,diasMes:'diasMes' in c?nn(c.diasMes):22,pessoas:nn(c.pessoas),horas:'horas' in c?nn(c.horas):8,regime:['mei','simples','outro','nenhum'].includes(c.regime)?c.regime:'mei',das:nn(c.das),aliq:nn(c.aliq),cartao:nn(c.cartao),perda:nn(c.perda)},
   historico:arr(d.historico).filter(h=>h&&/^\d{4}-\d\d-\d\d$/.test(h.dia)).map(h=>({dia:h.dia,p:arr(h.p).map(x=>({id:tx(x.id),nome:tx(x.nome),v:nn(x.v)}))})),
-  orc:{cli:tx(o.cli),desc:nn(o.desc),frete:nn(o.frete),q:Object.fromEntries(Object.entries(o.q||{}).map(([k,v])=>[k,nn(v)||0]))}})}
+  orc:{cli:tx(o.cli),obs:typeof o.obs==='string'?o.obs.slice(0,400):'',desc:nn(o.desc),frete:nn(o.frete),q:Object.fromEntries(Object.entries(o.q||{}).map(([k,v])=>[k,nn(v)||0]))}})}
 
 const g0=ler(K);let S=valido(g0)?normal(g0):inicial(), mSel=S.modelos[0].id, pSel=null;
 const modelo=()=>S.modelos.find(m=>m.id===mSel)||S.modelos[0];
@@ -224,13 +241,18 @@ const fixoMes=()=>S.cfg.fixos.reduce((s,f)=>s+(f.valor||0),0)+desgasteMes()+ener
 const madeira=()=>S.materiais.find(ehMad), donoDe=p=>S.modelos.find(m=>m.pecas.includes(p));
 const foraDe=m=>m.lado+2*(m.pecas.find(p=>p.tipo==='modulo')?.esp??4);
 // madeira de uma peça, já com a perda: m³ usa a grossura, m² só a área
-function gasto(p){const M=donoDe(p),m=madeira(),chapa=p.tipo==='tampa'||p.tipo==='fundo';if(!m||!M||!(p.esp>0)||(!chapa&&!(p.alt>0)))return null;
+// chalé a 45°: o V passa rente à quina da base; F = medida de fora da caixa. Tudo em cm, z=0 em cima da base
+function chale(p,F){const ap=F/2+p.vAlt*Math.SQRT2,W=ap+p.esp+p.desce,D=F+2*p.aba;return{ap,W,D,agua:W*Math.SQRT2}}
+function gasto(p){if(p.tipo==='chale'){const M=donoDe(p),m=madeira();if(!m||!M||!(p.esp>0)||!(p.espB>0))return null;const F=foraDe(M),g=chale(p,F),k=1+(S.cfg.perda||0)/100;
+    const telha=(2*g.agua+2*p.espB)*g.D,v=4*g.agua,tri=2*F*F/4; // 2 águas (uma cobre a outra na ponta), 4 pernas do V, 2 triângulos
+    return(/[³3]/.test(m.un)?(telha*p.espB+v*p.rip*p.vAlt+F*F*p.esp+tri*p.espB)/1e6:(telha+v*p.vAlt+F*F+tri)/1e4)*k}
+  const M=donoDe(p),m=madeira(),chapa=p.tipo==='tampa'||p.tipo==='fundo';if(!m||!M||!(p.esp>0)||(!chapa&&!(p.alt>0)))return null;
   const L=M.lado,F=foraDe(M),k=1+(S.cfg.perda||0)/100,m3=/[³3]/.test(m.un);
   if(chapa)return(m3?(F*F*p.esp+p.nRip*F*p.rip**2)/1e6:(F*F+p.nRip*F*p.rip)/1e4)*k;
   const par=4*(L+p.esp)*p.alt,tam=p.base*(L+2*p.esp)**2;return(m3?(par*p.esp+tam*p.espB)/1e6:(par+tam)/1e4)*k}
 const pct=()=>{const c=S.cfg;return{imp:(c.regime==='simples'||c.regime==='outro')?(c.aliq||0)/100:0,car:(c.cartao||0)/100,luc:(c.margem||0)/100}};
 // peças numa caixa completa, na média dos modelos
-const porCaixa=()=>S.modelos.reduce((s,m)=>s+m.pecas.reduce((t,p)=>t+p.kit,0),0)/S.modelos.length;
+const porCaixa=()=>S.modelos.reduce((s,m)=>s+noKit(m).reduce((t,p)=>t+p.kit,0),0)/S.modelos.length;
 const pecasMes=()=>(S.cfg.caixasDia||0)*(S.cfg.diasMes||0)*porCaixa();
 const minMedio=()=>{const c=S.cfg,n=(c.caixasDia||0)*porCaixa();return c.pessoas>0&&c.horas>0&&n>0?c.pessoas*c.horas*60/n:null};
 const minDe=p=>p.min??minMedio();
@@ -245,15 +267,22 @@ function base(p){const c=S.cfg,falta=[],pm=pecasMes(),min=minDe(p);let mat=0;
   const div=pm>0?pm:0, fixo=div?fx/div:0, dasUn=div?das/div:0, custo=mat+mao+fixo+dasUn,t=pct();
   if(t.imp+t.car>=1)falta.push('acertar as porcentagens (imposto e taxa somam 100% ou mais)');
   return{okC:!falta.length,falta,mat,mao,fixo,dasUn,custo}}
-const noKit=m=>m.pecas.filter(p=>p.kit>0), liq=()=>1-pct().imp-pct().car;
-const custoCaixa=m=>{const b=noKit(m).map(p=>({k:p.kit,b:base(p)}));return b.length&&b.every(x=>x.b.okC)?b.reduce((s,x)=>s+x.b.custo*x.k,0):null};
+// peças da caixa completa; com ch, o chalé entra no lugar da tampa comum
+function noKit(m,ch=false){return m.pecas.filter(p=>p.kit>0&&p.tipo!=='chale'&&!(ch&&p.tipo==='tampa')).concat(ch?m.pecas.filter(p=>p.tipo==='chale').slice(0,1):[])}
+const temCh=m=>m.pecas.some(p=>p.tipo==='chale'), qt=p=>p.tipo==='chale'?1:p.kit;
+const liq=()=>1-pct().imp-pct().car;
+const custoCaixa=(m,ch=false)=>{const b=noKit(m,ch).map(p=>({k:qt(p),b:base(p)}));return b.length&&b.every(x=>x.b.okC)?b.reduce((s,x)=>s+x.b.custo*x.k,0):null};
 // quanto se cobra em cima do custo neste modelo (1 = 100%)
 function sobre(m){if(m.venda==null)return S.cfg.margem==null?null:S.cfg.margem/100;const c=custoCaixa(m);return c>0?m.venda*liq()/c-1:null}
+// sem preço digitado, a caixa com chalé cobra só a diferença de custo: mantém o mesmo lucro em reais da comum
+function caixaCh(m){const custo=custoCaixa(m,true),k=caixa(m),sug=m.vendaCh==null,preco=m.vendaCh??(custo!=null&&k.custo!=null&&k.preco!=null?Math.ceil(k.preco+(custo-k.custo)/liq()-1e-9):null);return{custo,preco,sug,lucro:custo==null||preco==null?null:preco*liq()-custo}}
+const caixaDe=(m,ch)=>ch?caixaCh(m):caixa(m), comCh=()=>S.chale&&temCh(modelo());
 function caixa(m){const custo=custoCaixa(m),v=noKit(m).map(p=>[conta(p).preco,p.kit]),preco=m.venda??(v.length&&v.every(x=>x[0]!=null)?v.reduce((s,x)=>s+x[0]*x[1],0):null);
   return{custo,preco,lucro:custo==null||preco==null?null:preco*liq()-custo}}
 function conta(p){const b=base(p),falta=[...b.falta],{mat,mao,fixo,dasUn,custo,okC}=b,t=pct(),m=donoDe(p),f=m?sobre(m):null;
   if(okC&&f==null)falta.push(m&&m.venda!=null?'o custo das outras peças':'a porcentagem de venda');
-  const ok=!falta.length,sug=ok?Math.round(custo*(1+f)/liq()*100)/100:null,preco=p.preco??sug;
+  const tc=p.tipo==='chale'&&m?m.pecas.find(x=>x.tipo==='tampa'):null; // chalé avulso: preço da tampa comum mais a diferença de custo
+  const ok=!falta.length,bt=tc?base(tc):null,sug=ok?Math.round((bt&&bt.okC?bt.custo*(1+f)+custo-bt.custo:custo*(1+f))/liq()*100)/100:null,preco=p.preco??sug;
   const imp=dasUn+(preco||0)*t.imp,car=(preco||0)*t.car,lucro=preco==null?null:preco-mat-mao-fixo-imp-car;
   return{ok,okC,falta:[...new Set(falta)],mat,mao,fixo,imp,car,custo,sug,preco,lucro}}
 
@@ -261,7 +290,7 @@ function conta(p){const b=base(p),falta=[...b.falta],{mat,mao,fixo,dasUn,custo,o
 let db=null,dbPronto=false,tDb=null,dlFn=null;
 const status=t=>{$('st').textContent=t};
 const hora=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
-function historia(){const p=S.modelos.flatMap(m=>[{id:'kit:'+m.id,nome:m.nome+' completa',v:caixa(m).preco},...m.pecas.map(x=>({id:x.id,nome:m.nome+' '+x.nome,v:conta(x).preco}))]).filter(x=>x.v!=null);
+function historia(){const p=S.modelos.flatMap(m=>[{id:'kit:'+m.id,nome:m.nome+' completa',v:caixa(m).preco},...(temCh(m)?[{id:'kitch:'+m.id,nome:m.nome+' com chalé',v:caixaCh(m).preco}]:[]),...m.pecas.map(x=>({id:x.id,nome:m.nome+' '+x.nome,v:conta(x).preco}))]).filter(x=>x.v!=null);
   const h=S.historico.filter(x=>x.dia!==hoje()).sort((a,b)=>a.dia<b.dia?1:-1);
   const mapa=l=>JSON.stringify(l.map(x=>[x.id,x.v]));
   if(p.length&&(!h[0]||mapa(h[0].p)!==mapa(p)))h.unshift({dia:hoje(),p});
@@ -287,33 +316,53 @@ const lados=(a,y,h,e,d)=>{const b=a*.577;return pol([[CX-a,y],[CX,y+b],[CX,y+b+h
 function ripa(a,y,u0,u1,v0,v1,h,c){const P=(u,v,z)=>[CX+(u-v)*a,y+(u+v-1)*a*.577-z];
   return pol([P(u0,v1,h),P(u1,v1,h),P(u1,v1,0),P(u0,v1,0)],c[1])+pol([P(u1,v0,h),P(u1,v1,h),P(u1,v1,0),P(u1,v0,0)],c[2])+pol([P(u0,v0,h),P(u1,v0,h),P(u1,v1,h),P(u0,v1,h)],c[0])}
 const corta=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
-function iso(m){const F=foraDe(m),a=F*2.95,b=a*.577,U=a/.866/F,G=33,E=m.pecas,tons=[['#e9b673','#bd7a3c','#d99a56'],['#e2aa66','#ad6b31','#cb8848'],['#eec084','#c48445','#e0a560']];
+// chalé em perspectiva isométrica: x para a direita, y para a esquerda, z para cima (cm), frente na face da entrada
+// no desenho a aba da frente é limitada, senão ela esconde o V e o triângulo
+const chDes=(p,F)=>chale({...p,aba:Math.min(p.aba,1.5)},F);
+function telhado(p,F,U,yc){const q=chDes(p,F),{ap,W}=q,d=q.D/2,f=F/2,n=p.espB*Math.SQRT1_2,lip=(p.espB+2)*Math.SQRT1_2,ze=-(p.esp+p.desce)+3,h=p.esp;
+  const P=(x,y,z)=>[CX+(x-y)*.866*U,yc+(x+y)*.5*U-z*U],Q=(l,c,x)=>pol(l.map(v=>P(...v)),c,x);
+  const frente=[[lip,d,ap+lip],[-W,d,ap-W],[-W-n,d,ap-W+n],[lip-n,d,ap+lip+n]],cima=[[n,-d,ap+n],[W+n,-d,ap-W+n],[W+n,d,ap-W+n],[n,d,ap+n]];
+  let k=Q([[0,-d,ap],[-W,-d,ap-W],[-W,d,ap-W],[0,d,ap]],'#7a4a1c');
+  k+=Q([[f,-f,0],[f,f,0],[f,f,-h],[f,-f,-h]],'#c98343')+Q([[-f,f,0],[f,f,0],[f,f,-h],[-f,f,-h]],'#a9682f')+Q([[-f,f,0],[f,f,0],[0,f,f]],'#e0ac66');
+  for(const e of [-1,1])k+=Q([[0,f,ap],[e*(ap-ze),f,ze],[e*(f-ze),f,ze],[0,f,f]],e<0?'#b9652c':'#c4713a');
+  const pt=P(0,f,ap),pi=P(0,f,f);k+=`<path d="M${pt}L${pi}" stroke="#5f3110" stroke-width="1.2"/>`;
+  k+=Q(frente,'#c98a3c')+Q([[W,-d,ap-W],[W,d,ap-W],[W+n,d,ap-W+n],[W+n,-d,ap-W+n]],'#a56a2a')+Q(cima,'#eab25c');
+  for(const t of [.2,.42,.86])k+=Q([[n+W*t,-d,ap+n-W*t],[n+W*t,d,ap+n-W*t]],'none',' stroke="#6b3d14" stroke-opacity=".25"');
+  k+=Q([[n+W*.66,-d,ap+n-W*.66],[n+W*.66,d,ap+n-W*.66]],'none',' stroke="#6b3d14" stroke-opacity=".25"');
+  for(const t of [.12,.38,.58,.8])for(const y of [-f+2,f-2]){const c=P(n+W*t,y,ap+n-W*t);k+=`<circle cx="${c[0]}" cy="${c[1]}" r="1.3" fill="#4a2c0e"/>`}
+  k+=Q([[0,d,ap],[W,d,ap-W],[W+n,d,ap-W+n],[n,d,ap+n]],'#d79a48')+Q([[n,-d,ap+n],[n,d,ap+n],[lip,d,ap+lip],[lip,-d,ap+lip]],'#b97a34')+Q([[lip,-d,ap+lip],[lip,d,ap+lip],[lip-n,d,ap+lip+n],[lip-n,-d,ap+lip+n]],'#f3c57a');
+  const borda=[P(-W,d,ap-W),P(-W-n,d,ap-W+n),P(lip-n,d,ap+lip+n),P(lip-n,-d,ap+lip+n),P(lip,-d,ap+lip),P(W+n,-d,ap-W+n),P(W+n,d,ap-W+n),P(W,d,ap-W),P(0,d,ap)];
+  return{k:k+pol(borda,'none',' class="co"'),x:P(W+n,-d,ap-W+n)}}
+function iso(m){const F=foraDe(m),ch=comCh(),E=m.pecas.filter(p=>ch?p.tipo!=='tampa':p.tipo!=='chale'),tc=ch&&E.find(p=>p.tipo==='chale'),qc=tc&&chDes(tc,F),
+  U=tc?Math.min(3.406,90/.866/(qc.W+qc.D/2+1.5)):3.406,a=F*U*.866,b=a*.577,G=33,tons=[['#e9b673','#bd7a3c','#d99a56'],['#e2aa66','#ad6b31','#cb8848'],['#eec084','#c48445','#e0a560']];
   // tudo na mesma escala: U pixels por centímetro
   const alt=p=>p.tipo==='tampa'||p.tipo==='fundo'?(p.esp||1)*U:(p.alt||6)*U, rp=p=>p.nRip>0?(p.rip||0)*U:0;let y=b+4+(E[0]?.tipo==='tampa'?rp(E[0]):0);
-  const P=E.map(p=>{const o={p,y,h:alt(p)};y+=o.h+G+(p.tipo==='fundo'?rp(p):0);return o});
+  const P=E.map(p=>{if(p===tc){const yc=qc.D*.25*U+(qc.ap+5)*U+4;y=yc+(qc.W+qc.D/2)*.5*U+(tc.esp+tc.desce)*U+b*.55;return{p,y:yc-qc.ap*.35*U,yc,h:0}}
+    const o={p,y,h:alt(p)};y+=o.h+G+(p.tipo==='fundo'?rp(p):0);return o});
   const fim=y-G,alto=Math.max(fim+b+30,E.length*60+20),lw=172,lx=187;
   let ey=0;for(const o of P){o.ey=Math.max(o.y+o.h/2+b*.12-27,ey);ey=o.ey+59}
   let lim=alto-55;for(const o of [...P].reverse()){o.ey=Math.min(o.ey,lim);lim=o.ey-59}
   const ripas=(p,yb,c)=>{const n=Math.min(p.nRip,6),w=Math.min((p.rip||0)/F,.4),h=(p.rip||0)*U;let g='';for(let i=0;i<n;i++){const u=n===1?.5-w/2:i*(1-w)/(n-1);g+=ripa(a,yb,u,u+w,0,1,h,c)}return g};
-  const g=P.map(({p,y,h,ey},i)=>{const c=conta(p),t=tons[i%3],r=m.lado/F,chapa=p.tipo==='tampa'||p.tipo==='fundo',on=p===peca();
-    let k=p.tipo==='fundo'?ripas(p,y+h+rp(p),['#d99a57','#9a5c28','#b97638']):'';
-    k+=losango(a,y,t[0]);if(!chapa)k+=losango(a*r,y,'#3d220c')+pol([[CX-a*r,y],[CX,y-b*r],[CX,y-b*r+Math.min(h,b*r)],[CX-a*r*.5,y+b*r*.5-0.1]],'#6d401b')+pol([[CX+a*r,y],[CX,y-b*r],[CX,y-b*r+Math.min(h,b*r)],[CX+a*r*.5,y+b*r*.5-0.1]],'#57310f');
+  const g=P.map(({p,y,h,ey,yc},i)=>{const c=conta(p),t=tons[i%3],r=m.lado/F,chapa=p.tipo==='tampa'||p.tipo==='fundo',on=p===peca();
+    const T=p===tc?telhado(p,F,U,yc):null;let k=T?T.k:p.tipo==='fundo'?ripas(p,y+h+rp(p),['#d99a57','#9a5c28','#b97638']):'';
+    if(!T){k+=losango(a,y,t[0]);if(!chapa)k+=losango(a*r,y,'#3d220c')+pol([[CX-a*r,y],[CX,y-b*r],[CX,y-b*r+Math.min(h,b*r)],[CX-a*r*.5,y+b*r*.5-0.1]],'#6d401b')+pol([[CX+a*r,y],[CX,y-b*r],[CX,y-b*r+Math.min(h,b*r)],[CX+a*r*.5,y+b*r*.5-0.1]],'#57310f');
     k+=lados(a,y,h,t[1],t[2]);
     for(const [f,x0,x1] of [[.3,0,1],[.68,.1,.85]])k+=`<path d="M${CX-a*(1-x0)} ${y+b*x0+h*f}L${CX-a*(1-x1)} ${y+b*x1+h*f}M${CX+a*x0} ${y+b*(1-x0)+h*f}L${CX+a*x1} ${y+b*(1-x1)+h*f}" stroke="#6b3d14" stroke-opacity=".24" fill="none"/>`;
     k+=`<path d="M${CX} ${y+b}v${h}" stroke="#7a4819" stroke-width="1.5"/><path d="M${CX-a} ${y}L${CX} ${y+b}L${CX+a} ${y}" stroke="#ffe3b5" stroke-width="1.5" fill="none"/>`;
     if(/^ninho/i.test(p.nome.trim()))k+=`<ellipse cx="${CX-a/2}" cy="${y+b/2+h*.52}" rx="6" ry="8" fill="#e8c890"/><ellipse cx="${CX-a/2+.8}" cy="${y+b/2+h*.52}" rx="3.6" ry="5.2" fill="#1c0f04"/>`;
     k+=pol([[CX-a,y],[CX,y-b],[CX+a,y],[CX+a,y+h],[CX,y+b+h],[CX-a,y+h]],'none',' class="co"');
-    if(p.tipo==='tampa')k+=ripas(p,y,['#f2c68c','#b06f35','#d29452']);
-    const tx=c.preco!=null?R(c.preco):'falta dado',cm=chapa?`${N(p.esp||0)} cm`:p.alt?`${N(p.alt)} cm`:'';
-    return `<g class="mod" role="button" tabindex="0" data-p="${esc(p.id)}" aria-pressed="${on}" aria-label="${esc(p.nome+', '+tx)}">${k}<path class="li" d="M${CX+a} ${y+h/2}L${lx} ${ey+27}" fill="none"/><rect class="et" x="${lx}" y="${ey}" width="${lw}" height="54" rx="10"/><text x="${lx+11}" y="${ey+20}" font-size="16">${esc(corta(p.nome||'Sem nome',12))}</text><text x="${lx+11}" y="${ey+44}" font-size="${c.preco==null?16:19}"${c.preco==null?' class="v"':''}>${tx}</text><text class="s" x="${lx+lw-10}" y="${ey+20}" text-anchor="end" font-size="13">${p.preco!=null?'digitado':cm}</text>${c.ok&&tx.length<10?`<text class="s" x="${lx+lw-10}" y="${ey+43}" text-anchor="end" font-size="12">custo ${c.custo.toFixed(2).replace('.',',')}</text>`:''}</g>`}).reverse().join('');
-  return `<svg viewBox="0 0 360 ${alto.toFixed(0)}" role="group" aria-label="Caixa ${esc(m.nome)} em vista isométrica"><ellipse cx="${CX}" cy="${fim+3}" rx="${a*1.1}" ry="${b*1.06}" fill="#000" opacity=".13"/>${g}<text class="cota" x="${CX}" y="${alto-3}" text-anchor="middle">por fora ${N(F)} x ${N(F)} cm</text></svg>`}
+    if(p.tipo==='tampa')k+=ripas(p,y,['#f2c68c','#b06f35','#d29452']);}
+    const tx=c.preco!=null?R(c.preco):'falta dado',cm=chapa?`${N(p.esp||0)} cm`:T?`${N(p.espB)} cm`:p.alt?`${N(p.alt)} cm`:'';
+    return `<g class="mod" role="button" tabindex="0" data-p="${esc(p.id)}" aria-pressed="${on}" aria-label="${esc(p.nome+', '+tx)}">${k}<path class="li" d="M${T?T.x:`${CX+a} ${y+h/2}`}L${lx} ${ey+27}" fill="none"/><rect class="et" x="${lx}" y="${ey}" width="${lw}" height="54" rx="10"/><text x="${lx+11}" y="${ey+20}" font-size="16">${esc(corta(p.nome||'Sem nome',12))}</text><text x="${lx+11}" y="${ey+44}" font-size="${c.preco==null||T&&tx.length>8?16:T?17:19}"${c.preco==null?' class="v"':''}>${tx}</text><text class="s" x="${lx+lw-10}" y="${ey+20}" text-anchor="end" font-size="13">${p.preco!=null?'digitado':cm}</text>${c.ok&&tx.length<10?`<text class="s" x="${lx+lw-10}" y="${ey+43}" text-anchor="end" font-size="12">custo ${c.custo.toFixed(2).replace('.',',')}</text>`:''}</g>`}).reverse().join('');
+  return `<svg viewBox="0 0 360 ${alto.toFixed(0)}" role="group" aria-label="Caixa ${esc(m.nome)}${ch?' com chalé':''} em vista isométrica"><ellipse cx="${CX}" cy="${fim+3}" rx="${a*1.1}" ry="${b*1.06}" fill="#000" opacity=".13"/>${g}<text class="cota" x="${CX}" y="${alto-3}" text-anchor="middle">por fora ${N(F)} x ${N(F)} cm</text></svg>`}
 function dPilha(){const m=modelo();
   $('mods').innerHTML=S.modelos.map(x=>`<button data-m="${esc(x.id)}" aria-pressed="${x===m}">${esc(x.nome)}</button>`).join('');
-  const k=caixa(m),f=sobre(m),tx=(k.preco||0)*(1-liq()),fixas=m.pecas.filter(p=>p.preco!=null).length;
-  $('kTit').textContent=`Caixa ${m.nome} completa`;$('kCus').textContent=k.custo==null?'falta dado':R(k.custo);
+  const ch=comCh();for(const i of ['tp','ajTp']){$(i).hidden=!temCh(m);$(i).innerHTML=['Tampa comum','Tampa chalé'].map((t,j)=>`<button data-ch="${j}" aria-pressed="${ch===!!j}">${t}</button>`).join('')}
+  const k=caixaDe(m,ch),f=k.custo>0&&k.preco!=null?k.preco*liq()/k.custo-1:sobre(m),tx=(k.preco||0)*(1-liq()),fixas=m.pecas.filter(p=>p.preco!=null).length;
+  $('kTit').textContent=`Caixa ${m.nome} ${ch?'com chalé':'completa'}`;$('kCus').textContent=k.custo==null?'falta dado':R(k.custo);
   if(document.activeElement!==$('kVen'))$('kVen').value=k.preco==null?'':k.preco.toFixed(2).replace('.',',');
   if(document.activeElement!==$('pcV'))$('pcV').value=f==null?'':Math.round(f*100);
-  $('kit').innerHTML=k.lucro==null?(k.custo==null?'Complete as peças marcadas no desenho.':'Coloque o valor de venda ou a porcentagem.'):`<b class="${k.lucro<0?'falta':'ok'}">${k.lucro<0?'Prejuízo':'Lucro'} de ${R(Math.abs(k.lucro))}</b> por caixa${tx>0?`, já tirando ${R(tx)} de imposto e taxa`:''}.${S.est.length?' <span class="dica">O custo ainda tem estimativas.</span>':''}${fixas?' <span class="dica">Tem peça com preço avulso digitado.</span>':''}`;
+  $('kit').innerHTML=k.lucro==null?(k.custo==null?'Complete as peças marcadas no desenho.':'Coloque o valor de venda ou a porcentagem.'):`<b class="${k.lucro<0?'falta':'ok'}">${k.lucro<0?'Prejuízo':'Lucro'} de ${R(Math.abs(k.lucro))}</b> por caixa${tx>0?`, já tirando ${R(tx)} de imposto e taxa`:''}.${S.est.length?' <span class="dica">O custo ainda tem estimativas.</span>':''}${ch&&k.sug?' <span class="dica">O valor de venda é uma sugestão: mantém o mesmo lucro da caixa com tampa comum.</span>':''}${fixas?' <span class="dica">Tem peça com preço avulso digitado.</span>':''}`;
   const foco=document.activeElement?.closest?.('.mod')?.dataset.p;$('pilha').innerHTML=iso(m);
   if(foco)[...document.querySelectorAll('.mod')].find(e=>e.dataset.p===foco)?.focus({preventScroll:true});
   dEst()}
@@ -323,7 +372,7 @@ function dPeca(){const p=peca(),m=modelo();$('peca').hidden=!p;if(!p){$('peca').
   <h3>Outros materiais desta peça</h3>${p.itens.map(([i,q],j)=>`<div class="it"><select data-im="${j}" id="im${j}" aria-label="Material">${S.materiais.map(x=>`<option value="${esc(x.id)}"${x.id===i?' selected':''}>${esc(x.nome)} (${esc(x.un)})</option>`).join('')}${S.materiais.some(x=>x.id===i)?'':'<option selected>apagado</option>'}</select><input data-iq="${j}" id="iq${j}" inputmode="decimal" value="${V(q)}" placeholder="0" aria-label="Quantidade"><button class="x" data-ix="${j}" aria-label="Tirar material">×</button></div>`).join('')}
   <button class="b c" data-a="item">+ Material nesta peça</button>
   <label for="p-min">Minutos para fazer uma<input id="p-min" data-f="min" inputmode="decimal" value="${V(p.min)}" placeholder="${minMedio()==null?'':'vazio = média de '+N(minMedio(),1)+' min'}"></label>
-  <h3>Medidas da madeira</h3>${p.tipo==='tampa'||p.tipo==='fundo'?`<p class="dica">Chapa de ${N(foraDe(m))} x ${N(foraDe(m))} cm com ripas da mesma largura.</p><div class="g2"><label for="p-esp">Grossura da chapa (cm)<input id="p-esp" data-f="esp" inputmode="decimal" value="${V(p.esp)}"></label><label for="p-nRip">Ripas (quantas)<input id="p-nRip" data-f="nRip" inputmode="numeric" value="${V(p.nRip)}"></label><label for="p-rip">Lado da ripa (cm)<input id="p-rip" data-f="rip" inputmode="decimal" value="${V(p.rip)}"></label>`:`<p class="dica">Por dentro ${N(m.lado)} x ${N(m.lado)} cm. Por fora ${N(m.lado+2*(p.esp||0))} x ${N(m.lado+2*(p.esp||0))} cm.</p><div class="g2"><label for="p-alt">Altura (cm)<input id="p-alt" data-f="alt" inputmode="decimal" value="${V(p.alt)}"></label><label for="p-esp">Parede (cm)<input id="p-esp" data-f="esp" inputmode="decimal" value="${V(p.esp)}"></label>`}<label for="p-perda">Perda no corte (%)<input id="p-perda" inputmode="decimal" value="${V(S.cfg.perda)}"></label></div><p id="area"></p>
+  <h3>Medidas da madeira</h3>${p.tipo==='chale'?`<p class="dica" id="chMed"></p><div class="g2">${[['espB','Grossura do telhado (cm)'],['esp','Grossura da base (cm)'],['rip','Largura do V (cm)'],['vAlt','Altura do V (cm)'],['aba','Aba na frente e atrás (cm)'],['desce','Desce abaixo da base (cm)']].map(([k,t])=>`<label for="p-${k}">${t}<input id="p-${k}" data-f="${k}" inputmode="decimal" value="${V(p[k])}"></label>`).join('')}`:p.tipo==='tampa'||p.tipo==='fundo'?`<p class="dica">Chapa de ${N(foraDe(m))} x ${N(foraDe(m))} cm com ripas da mesma largura.</p><div class="g2"><label for="p-esp">Grossura da chapa (cm)<input id="p-esp" data-f="esp" inputmode="decimal" value="${V(p.esp)}"></label><label for="p-nRip">Ripas (quantas)<input id="p-nRip" data-f="nRip" inputmode="numeric" value="${V(p.nRip)}"></label><label for="p-rip">Lado da ripa (cm)<input id="p-rip" data-f="rip" inputmode="decimal" value="${V(p.rip)}"></label>`:`<p class="dica">Por dentro ${N(m.lado)} x ${N(m.lado)} cm. Por fora ${N(m.lado+2*(p.esp||0))} x ${N(m.lado+2*(p.esp||0))} cm.</p><div class="g2"><label for="p-alt">Altura (cm)<input id="p-alt" data-f="alt" inputmode="decimal" value="${V(p.alt)}"></label><label for="p-esp">Parede (cm)<input id="p-esp" data-f="esp" inputmode="decimal" value="${V(p.esp)}"></label>`}<label for="p-perda">Perda no corte (%)<input id="p-perda" inputmode="decimal" value="${V(S.cfg.perda)}"></label></div><p id="area"></p>
   <details><summary>Nome, caixa completa e outros</summary><div><label for="p-nome">Nome da peça<input id="p-nome" data-t="nome" value="${esc(p.nome)}"></label><label for="p-kit">Quantas vão na caixa completa<input id="p-kit" data-f="kit" inputmode="numeric" value="${V(p.kit)}"></label><button class="b c" data-a="igual">Copiar materiais e tempo para os outros modelos</button><p class="ok" id="avP" role="status"></p><button class="b r" data-a="apagar">Apagar esta peça</button></div></details>`;
   dRes()}
 function dRes(){const p=peca();if(!p||!$('pRes'))return;const c=conta(p);let h='';
@@ -331,8 +380,9 @@ function dRes(){const p=peca();if(!p||!$('pRes'))return;const c=conta(p);let h='
   if(c.ok&&c.preco!=null){const ks=Object.keys(CORES),tot=ks.reduce((s,k)=>s+Math.max(c[k],0),0)||1;
     h+=`<div class="barra" aria-hidden="true">${ks.map(k=>`<i style="width:${Math.max(c[k],0)/tot*100}%;background:${CORES[k][1]}"></i>`).join('')}</div><div class="leg" style="margin-top:8px">${ks.filter(k=>k==='lucro'||c[k]>0).map(k=>`<div class="l"><span><i style="background:${CORES[k][1]}"></i>${k==='lucro'&&c.lucro<0?'Prejuízo':CORES[k][0]}</span><b${k==='lucro'?` class="${c.lucro<0?'falta':'ok'}"`:''}>${R(Math.abs(c[k]))}</b></div>`).join('')}<div class="l t"><span>${p.preco!=null?'Preço digitado':'Valor de venda'}</span><b>${R(c.preco)}</b></div></div>`;
     if(p.preco!=null)h+=`<p class="${c.lucro<0?'falta':'dica'}">${c.sug!=null?`Pela proporção da caixa completa, seria ${R(c.sug)}.`:''}</p>`;
-    else h+=`<p class="dica">Preço proporcional ao valor da caixa completa. Para vender avulsa por outro valor, digite abaixo.</p>`}
-  $('pRes').innerHTML=h;const a=gasto(p);$('area').innerHTML=a==null?(madeira()?'Coloque as medidas para calcular a madeira.':'Cadastre a madeira em Custos com a unidade m³.'):`Gasta <b>${N(a,6)} ${esc(madeira().un)}</b>, já com a perda${un(madeira())!=null?`: <b>${R(a*un(madeira()))}</b> de madeira`:''}.`}
+    else h+=`<p class="dica">${p.tipo==='chale'?'Preço da tampa comum mais a diferença de custo':'Preço proporcional ao valor da caixa completa'}. Para vender avulsa por outro valor, digite abaixo.</p>`}
+  $('pRes').innerHTML=h;if($('chMed')){const F=foraDe(modelo()),q=chale(p,F);$('chMed').textContent=`Telhado a 45 graus. Cada lado tem ${N(q.agua,1)} x ${N(q.D,1)} cm, a base ${N(F)} x ${N(F)} cm. O telhado cobre ${N(2*q.W,1)} cm de largura.`}
+  const a=gasto(p);$('area').innerHTML=a==null?(madeira()?'Coloque as medidas para calcular a madeira.':'Cadastre a madeira em Custos com a unidade m³.'):`Gasta <b>${N(a,6)} ${esc(madeira().un)}</b>, já com a perda${un(madeira())!=null?`: <b>${R(a*un(madeira()))}</b> de madeira`:''}.`}
 function dHist(){const h=S.historico;$('hist').innerHTML=!h.length?'<p class="dica">Quando os preços ficarem prontos, cada dia de mudança aparece aqui.</p>':h.slice(0,20).map((d,i)=>{const a=h[i+1];return `<details${i?'':' open'}><summary>${br(d.dia)}</summary><div style="gap:0">${d.p.map(x=>{const o=a&&a.p.find(y=>y.id===x.id),df=o&&o.v!=null?x.v-o.v:0;return `<div class="l"><span>${esc(x.nome)}</span><b>${R(x.v)}${df?` <span class="${df>0?'falta':'ok'}">${df>0?'▲':'▼'} ${R(Math.abs(df))}</span>`:''}</b></div>`}).join('')}</div></details>`}).join('')}
 const uTxt=m=>{const u=un(m);return u==null?'<span class="falta">falta o preço</span>':`<b class="n">R$ ${u.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})} por ${esc(m.un||'unidade')}</b>`};
 function dCustos(){
@@ -356,41 +406,60 @@ function dFat(){const c=S.cfg,cx=(c.caixasDia||0)*(c.diasMes||0)*12,ks=S.modelos
   if(c.regime==='mei'){if(f!=null&&f>81e3){el.className='falta';el.textContent=`Atenção: vendendo tudo, seriam cerca de ${R(f)} por ano. O limite do MEI é R$ 81.000,00. Veja com o contador se precisa ir para o Simples.`}
     else el.textContent=f!=null?`Vendendo tudo, seriam cerca de ${R(f)} por ano. O limite do MEI é R$ 81.000,00.`:`São ${N(cx,0)} caixas por ano. O limite do MEI (R$ 81.000,00) só basta se a caixa completa custar até ${R(81e3/cx)}.`}
   else if(f!=null){const x=FAIXAS.find(x=>f<=x[0]);el.textContent=x?`Vendendo tudo, seriam cerca de ${R(f)} por ano. Nessa faixa do Anexo II, a alíquota efetiva fica perto de ${N((f*x[1]/100-x[2])/f*100,2)}%.`:'Vendendo tudo, passaria do limite do Simples.'}else el.textContent=''}
-const linhasOrc=()=>S.modelos.flatMap(m=>{const k=caixa(m);return[{m,p:{nome:'Caixa completa'},c:{preco:k.preco,custo:k.custo||0,ok:k.lucro!=null},q:S.orc.q['kit:'+m.id]||0},...m.pecas.map(p=>({m,p,c:conta(p),q:S.orc.q[p.id]||0}))]});
-function dOrc(){$('oCli').value=S.orc.cli;$('oDesc').value=V(S.orc.desc);$('oFrete').value=V(S.orc.frete);
+const linhasOrc=()=>S.modelos.flatMap(m=>{const k=caixa(m);return[{m,p:{nome:'Caixa completa'},c:{preco:k.preco,custo:k.custo||0,ok:k.lucro!=null},q:S.orc.q['kit:'+m.id]||0},...(temCh(m)?[caixaCh(m)].map(k=>({m,p:{nome:'Caixa com chalé',ch:true},c:{preco:k.preco,custo:k.custo||0,ok:k.lucro!=null},q:S.orc.q['kitch:'+m.id]||0})):[]),...m.pecas.map(p=>({m,p,c:conta(p),q:S.orc.q[p.id]||0}))]});
+function dOrc(){const g=S.pag;for(const e of document.querySelectorAll('[data-g]')){const v=g[e.dataset.g];if(e.type==='checkbox')e.checked=v;else e.value=e.dataset.g==='chave'?v:V(v)}$('oObs').value=S.orc.obs;
+  $('oCli').value=S.orc.cli;$('oDesc').value=V(S.orc.desc);$('oFrete').value=V(S.orc.frete);
   const abertos=new Set([...document.querySelectorAll('#oIt details[open]')].map(d=>d.dataset.av));
   const item=(i,nome,preco,rot)=>`<div class="q" data-l="${esc(i)}"><div class="no"><span>${esc(nome)}</span><b>${preco!=null?R(preco):'sem preço'}</b></div><div class="ct"><button data-q="${esc(i)}" data-d="-1" aria-label="Menos ${esc(rot)}">−</button><input id="q-${esc(i)}" data-qi="${esc(i)}" inputmode="numeric" value="${S.orc.q[i]||0}" aria-label="Quantidade de ${esc(rot)}"><button data-q="${esc(i)}" data-d="1" aria-label="Mais ${esc(rot)}">+</button></div></div>`;
-  $('oIt').innerHTML=S.modelos.map(m=>`<div class="cx"><h3>Caixa ${esc(m.nome)}<span data-sub="${esc(m.id)}"></span></h3><div class="in">${item('kit:'+m.id,'Caixa completa',caixa(m).preco,'caixa completa '+m.nome)}<details data-av="${esc(m.id)}"${abertos.has(m.id)||m.pecas.some(p=>S.orc.q[p.id]>0)?' open':''}><summary>Peças avulsas</summary><div>${m.pecas.map(p=>item(p.id,p.nome,conta(p).preco,p.nome+' '+m.nome)).join('')}</div></details></div></div>`).join('');dOrcRes()}
+  $('oIt').innerHTML=S.modelos.map(m=>`<div class="cx"><h3>Caixa ${esc(m.nome)}<span data-sub="${esc(m.id)}"></span></h3><div class="in">${item('kit:'+m.id,'Caixa completa',caixa(m).preco,'caixa completa '+m.nome)}${temCh(m)?item('kitch:'+m.id,'Caixa com chalé',caixaCh(m).preco,'caixa com chalé '+m.nome):''}<details data-av="${esc(m.id)}"${abertos.has(m.id)||m.pecas.some(p=>S.orc.q[p.id]>0)?' open':''}><summary>Peças avulsas</summary><div>${m.pecas.map(p=>item(p.id,p.nome,conta(p).preco,p.nome+' '+m.nome)).join('')}</div></details></div></div>`).join('');dOrcRes()}
+// parcelas que cabem no total, respeitando a parcela mínima
+const parcelas=t=>{const g=S.pag,mx=Math.min(Math.floor(g.max||1),24);return Math.max(1,g.min>0?Math.min(mx,Math.floor(t/g.min+1e-9)):mx)};
+const noPix=t=>Math.round(t*(1-Math.min(S.pag.descPix||0,100)/100)*100)/100;
+function formas(t){const g=S.pag,l=[],n=parcelas(t);
+  if(g.pix)l.push('Pix: '+R(noPix(t))+(g.descPix>0?` (${N(g.descPix)}% de desconto)`:''));
+  if(g.debito)l.push('Cartão de débito: '+R(t));
+  if(g.credito)l.push('Cartão de crédito: '+(n>1?`${R(t)} à vista ou em até ${n}x de ${R(t/n)}`:`${R(t)} à vista`));
+  return l}
+function dPag(){const g=S.pag,mx=Math.floor(g.max||1);$('gTxt').textContent=mx<2?'Só crédito à vista.':g.min>0?`Libera 2x a partir de ${R(g.min*2)} e ${mx}x a partir de ${R(g.min*mx)}.`:`Libera ${mx}x para qualquer valor.`}
+const juntar=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l.at(-1);
+function textoOrc(){const o=somaOrc(),g=S.pag,L=['*ORÇAMENTO - CAIXAS DE ABELHA*','',S.orc.cli.trim()?`Olá, ${S.orc.cli.trim()}! Segue o seu orçamento:`:'Olá! Segue o orçamento:',''];
+  for(const x of o.l){const kit=!x.p.id;L.push(kit?`*Caixa ${x.m.nome} completa${x.p.ch?' com tampa chalé':''}*`:`*${x.p.nome} ${x.m.nome}*`);if(kit)L.push('_'+juntar(noKit(x.m,x.p.ch).sort((a,b)=>x.m.pecas.indexOf(a)-x.m.pecas.indexOf(b)).map(p=>(p.kit>1?N(p.kit)+' ':'')+p.nome.toLowerCase()))+'_');L.push(`${x.q} x ${R(x.c.preco)} = ${R(x.c.preco*x.q)}`,'')}
+  if(o.desc||o.fr)L.push('Subtotal: '+R(o.sub));if(o.desc)L.push(`Desconto (${N(Math.min(S.orc.desc,100))}%): -${R(o.desc)}`);if(o.fr)L.push('Frete: '+R(o.fr));
+  L.push('*TOTAL: '+R(o.total)+'*');
+  const f=formas(o.total);if(f.length){L.push('','*Formas de pagamento*',...f.map(x=>'• '+x));if(g.pix&&g.chave.trim())L.push('Chave Pix: '+g.chave.trim())}
+  if(S.orc.obs.trim())L.push('',S.orc.obs.trim());
+  const d=new Date();let fim='Orçamento feito em '+br(hoje());if(g.dias>0){d.setDate(d.getDate()+Math.floor(g.dias));fim+=', válido até '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
+  L.push('',fim+'.','Qualquer dúvida, é só chamar!');return L.join('\n')}
 function somaOrc(){const l=linhasOrc().filter(x=>x.q>0),t=pct(),sub=l.reduce((s,x)=>s+(x.c.preco||0)*x.q,0),desc=sub*Math.min(S.orc.desc||0,100)/100,fr=S.orc.frete||0,total=sub-desc+fr;
   return{l,sub,desc,fr,total,semPreco:l.some(x=>x.c.preco==null),ok:l.every(x=>x.c.ok),lucro:total*(1-t.imp-t.car)-fr-l.reduce((s,x)=>s+x.c.custo*x.q,0)}}
-function dOrcRes(){const o=somaOrc();
+function dOrcRes(){const o=somaOrc();dPag();
   for(const e of document.querySelectorAll('#oIt [data-l]'))e.classList.toggle('on',S.orc.q[e.dataset.l]>0);
   for(const e of document.querySelectorAll('#oIt [data-sub]')){const l=o.l.filter(x=>x.m.id===e.dataset.sub);e.textContent=l.length?R(l.reduce((t,x)=>t+(x.c.preco||0)*x.q,0)):''}
-  $('oRes').innerHTML=!o.l.length?'<p>Escolha as peças para ver o total.</p>':`<div class="l"><span>Peças</span><b>${R(o.sub)}</b></div>${o.desc?`<div class="l"><span>Desconto</span><b>− ${R(o.desc)}</b></div>`:''}${o.fr?`<div class="l"><span>Frete</span><b>${R(o.fr)}</b></div>`:''}<div class="l t"><span>Total</span><b>${R(o.total)}</b></div>${o.semPreco?'<p class="falta">Tem peça sem preço neste orçamento.</p>':o.ok?`<div class="l"><span>${o.lucro<0?'Prejuízo':'Lucro'} (não vai na mensagem)</span><b class="${o.lucro<0?'falta':'ok'}">${R(Math.abs(o.lucro))}</b></div>`:'<p class="dica">O lucro aparece quando os custos estiverem completos.</p>'}`}
+  $('oRes').innerHTML=!o.l.length?'<p>Escolha as peças para ver o total.</p>':`<div class="l"><span>Peças</span><b>${R(o.sub)}</b></div>${o.desc?`<div class="l"><span>Desconto</span><b>− ${R(o.desc)}</b></div>`:''}${o.fr?`<div class="l"><span>Frete</span><b>${R(o.fr)}</b></div>`:''}<div class="l t"><span>Total</span><b>${R(o.total)}</b></div>${o.semPreco?'<p class="falta">Tem peça sem preço neste orçamento.</p>':o.ok?`<div class="l"><span>${o.lucro<0?'Prejuízo':'Lucro'} (não vai na mensagem)</span><b class="${o.lucro<0?'falta':'ok'}">${R(Math.abs(o.lucro))}</b></div>`:'<p class="dica">O lucro aparece quando os custos estiverem completos.</p>'}${o.semPreco?'':formas(o.total).map(x=>`<p class="dica">${esc(x)}</p>`).join('')}`}
 function dCopia(){const u=ler(KB);$('bkUlt').textContent=typeof u==='string'?'Última cópia em arquivo: '+hora(u):'Ainda não foi feita nenhuma cópia em arquivo.';$('bkVolta').hidden=!valido(ler(KV));
   const l=arr(ler(KA)).filter(x=>x&&x.dia&&valido(x.dados));$('autos').innerHTML=l.length?l.map((x,i)=>`<div class="l" style="align-items:center"><span>${esc(br(x.dia))}</span><button class="b c" data-au="${i}">Restaurar</button></div>`).join(''):'<p class="dica">A primeira aparece no próximo dia de uso.</p>'}
 const confere=k=>{S.est=S.est.filter(x=>x!==k)};
 function dEst(){const l=S.est;$('estBox').hidden=!l.length;$('estBox').innerHTML=`<h2>Preço de partida</h2><p>Estes valores ainda são estimativa: <b>${l.map(k=>EST[k]).join(', ')}</b>. Some daqui o que você trocar pelo valor real.</p><button class="b c" data-ir="custos">Conferir em Custos</button>${l.includes('perda')?'<p class="dica">A perda no corte fica dentro de cada peça.</p>':''}`}
 /* ajuda: refaz a conta de uma caixa completa, passo a passo */
-function dAjuda(){const m=modelo(),c=S.cfg,kit=noKit(m),n=kit.reduce((s,p)=>s+p.kit,0),pm=pecasMes(),E=k=>S.est.includes(k),mad=madeira(),L=[];
+function dAjuda(){const m=modelo(),c=S.cfg,ch=comCh(),kit=noKit(m,ch),n=kit.reduce((s,p)=>s+qt(p),0),pm=pecasMes(),E=k=>S.est.includes(k),mad=madeira(),L=[];
   $('ajMods').innerHTML=S.modelos.map(x=>`<button data-m="${esc(x.id)}" aria-pressed="${x===m}">${esc(x.nome)}</button>`).join('');
-  $('ajTit').textContent=`De onde vem o custo da ${m.nome}`;
+  $('ajTit').textContent=`De onde vem o custo da ${m.nome}${ch?' com chalé':''}`;
   const add=(t,v,est,...ps)=>L.push(`<div class="aj"><div class="c"><span>${esc(t)}</span><b>${v==null?'falta dado':R(v)}</b></div>${est==null?'':`<span class="sel${est?'':' i'}">${est?'Estimativa':'Informado'}</span>`}${ps.filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`);
-  const vol=kit.reduce((s,p)=>s+(gasto(p)||0)*p.kit,0);
-  if(mad&&vol>0)add(mad.nome,un(mad)==null?null:vol*un(mad),E('perda'),`${N(vol,6)} ${mad.un} por caixa${un(mad)!=null?` x ${R(un(mad))} por ${mad.un}`:''}.`,`O volume sai das medidas: ${kit.map(p=>p.tipo==='tampa'||p.tipo==='fundo'?`${p.nome.toLowerCase()} com chapa de ${N(p.esp||0)} cm e ${N(p.nRip)} ripas de ${N(p.rip)}x${N(p.rip)} cm`:`${p.nome.toLowerCase()} com ${N(p.alt||0)} cm de altura e parede de ${N(p.esp||0)} cm`).join('; ')}.`,`Já soma ${N(c.perda||0)}% de perda no corte.${E('perda')?' As medidas e o preço são informados; a perda é estimativa.':''}`);
-  const usa=new Map();for(const p of kit)for(const [i,q] of p.itens)usa.set(i,(usa.get(i)||0)+(q||0)*p.kit);
+  const vol=kit.reduce((s,p)=>s+(gasto(p)||0)*qt(p),0);
+  if(mad&&vol>0)add(mad.nome,un(mad)==null?null:vol*un(mad),E('perda'),`${N(vol,6)} ${mad.un} por caixa${un(mad)!=null?` x ${R(un(mad))} por ${mad.un}`:''}.`,`O volume sai das medidas: ${kit.map(p=>p.tipo==='chale'?`${p.nome.toLowerCase()} com telhado de ${N(p.espB)} cm, V de ${N(p.rip)}x${N(p.vAlt)} cm, 2 triângulos e base de ${N(p.esp)} cm`:p.tipo==='tampa'||p.tipo==='fundo'?`${p.nome.toLowerCase()} com chapa de ${N(p.esp||0)} cm e ${N(p.nRip)} ripas de ${N(p.rip)}x${N(p.rip)} cm`:`${p.nome.toLowerCase()} com ${N(p.alt||0)} cm de altura e parede de ${N(p.esp||0)} cm`).join('; ')}.`,`Já soma ${N(c.perda||0)}% de perda no corte.${E('perda')?' As medidas e o preço são informados; a perda é estimativa.':''}`);
+  const usa=new Map();for(const p of kit)for(const [i,q] of p.itens)usa.set(i,(usa.get(i)||0)+(q||0)*qt(p));
   for(const [i,q] of usa){const x=S.materiais.find(y=>y.id===i);if(!x)continue;const u=un(x);
-    add(x.nome,u==null?null:u*q,E(i),i==='verniz'?`${R(x.pago||0)} o galão, que pinta ${N(x.qtd||0)} caixas.`:`${N(q,4)} ${x.un} por caixa${u!=null?`. ${R(x.pago)} por ${N(x.qtd)} ${x.un}, ou R$ ${u.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})} cada`:''}.`,E(i)&&i==='parafuso'?'A quantidade é informada; o preço é estimativa.':'')}
-  const mi=kit.reduce((s,p)=>s+(minDe(p)||0)*p.kit,0),propr=kit.some(p=>p.min!=null);
+    add(x.nome,u==null?null:u*q,E(i),i==='verniz'?`${R(x.pago||0)} o galão, que pinta ${N(x.qtd||0)} caixas.${ch?' O chalé gasta quase o mesmo que uma caixa inteira.':''}`:`${N(q,4)} ${x.un} por caixa${u!=null?`. ${R(x.pago)} por ${N(x.qtd)} ${x.un}, ou R$ ${u.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})} cada`:''}.`,E(i)&&i==='parafuso'?'A quantidade é informada; o preço é estimativa.':'')}
+  const mi=kit.reduce((s,p)=>s+(minDe(p)||0)*qt(p),0),propr=kit.some(p=>p.min!=null);
   add('Mão de obra',c.hora==null||kit.some(p=>minDe(p)==null)?null:mi/60*c.hora,E('hora'),propr?'Usa os minutos digitados nas peças e a média nas outras.':`${N(c.pessoas||0)} ${c.pessoas===1?'pessoa':'pessoas'} x ${N(c.horas||0)} horas ÷ ${N(c.caixasDia||0)} caixas por dia.`,`Dá ${N(mi,1)} minutos por caixa x ${R(c.hora||0)} por hora.`,c.hora!=null?`Trabalhando ${N(c.horas||0)} horas em ${N(c.diasMes||0)} dias, essa hora dá ${R(c.hora*(c.horas||0)*(c.diasMes||0))} por mês por pessoa, sem férias, 13º ou INSS.`:'',E('hora')?'A produção é informada; as horas por dia e o valor da hora são estimativa.':'');
   const rat=v=>pm>0?v/pm*n:null,cx=`dividido por ${N((c.caixasDia||0)*(c.diasMes||0),0)} caixas por mês`,en=energiaDia()*(c.kwh||0)*(c.diasMes||0),lig=c.ferr.filter(f=>f.w>0&&f.h>0),de=c.ferr.filter(f=>f.valor>0&&f.anos>0),fi=c.fixos.filter(f=>f.valor>0);
   if(lig.length)add('Energia',rat(en),E('ferr'),lig.map(f=>`${f.nome}: ${N(f.w)} W x ${N(f.h)} h`).join('; ')+'.',`São ${N(energiaDia())} kWh por dia a ${R(c.kwh||0)}. Dá ${R(en)} por mês, ${cx}.`);
   if(de.length)add('Desgaste das máquinas',rat(desgasteMes()),E('desgaste'),'Preço de uma nova dividido pelo tempo que dura: '+de.map(f=>`${f.nome} ${R(f.valor)} em ${N(f.anos)} anos`).join('; ')+'.',`Dá ${R(desgasteMes())} por mês, ${cx}.`);
   for(const f of fi)add(f.nome||'Outro custo',rat(f.valor),E(f.id),`${R(f.valor)} por mês, ${cx}.`);
   if(c.regime==='mei'&&c.das!=null)add('DAS do MEI',rat(c.das),null,`${R(c.das)} por mês, ${cx}.`);
-  const k=caixa(m),t=pct(),tx=(k.preco||0)*(t.imp+t.car);
+  const k=caixaDe(m,ch),t=pct(),tx=(k.preco||0)*(t.imp+t.car);
   L.push(`<div class="l t"><span>Custo da caixa</span><b>${k.custo==null?'falta dado':R(k.custo)}</b></div>`);
-  if(k.preco!=null)add('Valor de venda',k.preco,null,m.venda!=null?'É o valor que está na aba Preços para a caixa completa.':'Custo mais a porcentagem.');
+  if(k.preco!=null)add('Valor de venda',k.preco,null,(ch?m.vendaCh:m.venda)!=null?'É o valor que está na aba Preços para a caixa completa.':ch?'Sugestão: o preço da caixa comum mais a diferença de custo, em real cheio. Mantém o mesmo lucro.':'Custo mais a porcentagem.');
   add('Imposto e taxa de venda',tx,null,c.regime==='nenhum'?'Sem CNPJ por enquanto, então nenhum imposto entra na conta. Quando abrir, mude em Custos.':c.regime==='mei'?'O MEI paga um valor fixo por mês, que já está no custo.':`${N(t.imp*100)}% de imposto sobre a venda.`,t.car>0?`${N(t.car*100)}% de taxa de cartão ou site.`:'');
   if(k.lucro!=null)L.push(`<div class="l t"><span>${k.lucro<0?'Prejuízo':'Lucro'} por caixa</span><b class="${k.lucro<0?'falta':'ok'}">${R(Math.abs(k.lucro))}</b></div>`);
   $('ajConta').innerHTML=L.join('')}
@@ -408,23 +477,24 @@ $('estBox').addEventListener('click',e=>{if(e.target.closest('[data-ir]'))vai('c
 function duas(b,f){if(b.dataset.ok){f();return}const t=b.textContent;b.dataset.ok=1;b.textContent='Toque de novo';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=t}},4000)}
 
 /* preços */
-const venda=v=>{modelo().venda=v;mudou();dOrc()};
-const porc=v=>{const c=custoCaixa(modelo());if(v==null||c==null)return;venda(Math.round(c*(1+v/100)/liq()*100)/100)};
+const venda=v=>{modelo()[comCh()?'vendaCh':'venda']=v;mudou();dOrc()};
+const porc=v=>{const c=custoCaixa(modelo(),comCh());if(v==null||c==null)return;venda(Math.round(c*(1+v/100)/liq()*100)/100)};
 $('kVen').addEventListener('input',e=>venda(num(e.target.value)));
 for(const i of ['kVen','pcV'])$(i).addEventListener('blur',()=>setTimeout(dPilha));
 $('pcV').addEventListener('input',e=>porc(num(e.target.value)));
-for(const [b,d] of [['pcMe',-5],['pcMa',5]])$(b).addEventListener('click',()=>{const f=sobre(modelo());if(f!=null)porc(Math.max(0,Math.round(f*100)+d))});
+for(const [b,d] of [['pcMe',-5],['pcMa',5]])$(b).addEventListener('click',()=>{const k=caixaDe(modelo(),comCh()),f=k.custo>0&&k.preco!=null?k.preco*liq()/k.custo-1:null;if(f!=null)porc(Math.max(0,Math.round(f*100)+d))});
+for(const i of ['tp','ajTp'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;S.chale=b.dataset.ch==='1';if(['tampa','chale'].includes(peca()?.tipo))pSel=null;salvar();tudo()});
 $('mods').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;trocaModelo(b.dataset.m);dPilha();dPeca()});
 $('pilha').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const tira=pSel===b.dataset.p;pSel=tira?null:b.dataset.p;dPilha();dPeca();if(!tira)$('peca').scrollIntoView({block:'start'})});
 $('pilha').addEventListener('keydown',e=>{const b=e.target.closest('[data-p]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();b.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-$('addPeca').addEventListener('click',()=>{const p={id:id(),tipo:'outra',rip:4,nRip:2,nome:'Peça nova',itens:[],min:null,alt:null,esp:4,espB:4,base:0,preco:null,kit:0};modelo().pecas.splice(modelo().pecas[0]?.tipo==='tampa'?1:0,0,p);pSel=p.id;dPeca();mudou();dOrc();$('peca').scrollIntoView({block:'start'})});
+$('addPeca').addEventListener('click',()=>{const p={id:id(),tipo:'outra',rip:4,nRip:2,nome:'Peça nova',itens:[],min:null,alt:null,esp:4,espB:4,base:0,preco:null,kit:0};modelo().pecas.splice(modelo().pecas.filter(x=>x.tipo==='tampa'||x.tipo==='chale').length,0,p);pSel=p.id;dPeca();mudou();dOrc();$('peca').scrollIntoView({block:'start'})});
 $('peca').addEventListener('input',e=>{const t=e.target,p=peca();
-  if(t.dataset.f){p[t.dataset.f]=num(t.value);if(['base','kit','rip','nRip'].includes(t.dataset.f))p[t.dataset.f]??=0}
+  if(p.tipo==='chale'&&(t.dataset.f&&t.dataset.f!=='preco'||t.dataset.iq))confere('chale');if(t.dataset.f){p[t.dataset.f]=num(t.value);if(['base','kit','rip','nRip','vAlt','aba','desce'].includes(t.dataset.f))p[t.dataset.f]??=0}
   else if(t.dataset.t)p.nome=t.value;else if(t.dataset.iq){p.itens[+t.dataset.iq][1]=num(t.value)}else if(t.dataset.im)p.itens[+t.dataset.im][0]=t.value;else if(t.id==='p-perda'){S.cfg.perda=num(t.value);confere('perda')}else return;mudou()});
 $('peca').addEventListener('click',e=>{const x=e.target.closest('[data-ix]'),b=e.target.closest('[data-a]'),p=peca();
   if(x){p.itens.splice(+x.dataset.ix,1);dPeca();mudou();return}if(!b)return;const a=b.dataset.a;
   if(a==='item'){const m=S.materiais.find(m=>!p.itens.some(i=>i[0]===m.id))||S.materiais[0];if(!m){vai('custos');return}p.itens.push([m.id,null]);dPeca();mudou();$('iq'+(p.itens.length-1)).focus()}
-  if(a==='igual')duas(b,()=>{let n=0;for(const m of S.modelos)if(m!==modelo()){const o=m.pecas.find(o=>o.nome.trim().toLowerCase()===p.nome.trim().toLowerCase());if(o){o.itens=copia(p.itens);o.rip=p.rip;o.nRip=p.nRip;o.min=p.min;o.alt=p.alt;o.esp=p.esp;o.espB=p.espB;o.base=p.base;n++}}mudou();delete b.dataset.ok;b.textContent='Copiar materiais e tempo para os outros modelos';$('avP').textContent=n?'Copiado. Agora ajuste as quantidades de cada tamanho.':'Nenhum outro modelo tem peça com esse nome.'});
+  if(a==='igual')duas(b,()=>{let n=0;for(const m of S.modelos)if(m!==modelo()){const o=m.pecas.find(o=>o.nome.trim().toLowerCase()===p.nome.trim().toLowerCase());if(o){o.itens=copia(p.itens);for(const k of ['rip','vAlt','aba','desce'])o[k]=p[k];o.nRip=p.nRip;o.min=p.min;o.alt=p.alt;o.esp=p.esp;o.espB=p.espB;o.base=p.base;n++}}mudou();delete b.dataset.ok;b.textContent='Copiar materiais e tempo para os outros modelos';$('avP').textContent=n?'Copiado. Agora ajuste as quantidades de cada tamanho.':'Nenhum outro modelo tem peça com esse nome.'});
   if(a==='apagar')duas(b,()=>{const m=modelo();m.pecas=m.pecas.filter(o=>o!==p);delete S.orc.q[p.id];pSel=null;mudou();tudo()})});
 
 /* custos */
@@ -445,12 +515,12 @@ $('addFixo').addEventListener('click',()=>{S.cfg.fixos.push({id:id(),nome:'',val
 $('oIt').addEventListener('click',e=>{const b=e.target.closest('[data-q]'),q=S.orc.q;
   if(b){q[b.dataset.q]=Math.max(0,(q[b.dataset.q]||0)+ +b.dataset.d);$('q-'+b.dataset.q).value=q[b.dataset.q]}
   else return;dOrcRes();salvar()});
-$('a-orcamento').addEventListener('input',e=>{const t=e.target;if(t.dataset.qi)S.orc.q[t.dataset.qi]=Math.floor(num(t.value)||0);else if(t.id==='oCli')S.orc.cli=t.value;else if(t.id==='oDesc')S.orc.desc=num(t.value);else if(t.id==='oFrete')S.orc.frete=num(t.value);else return;dOrcRes();salvar()});
-$('oLimpa').addEventListener('click',e=>duas(e.target,()=>{S.orc={cli:'',desc:null,frete:null,q:{}};delete e.target.dataset.ok;e.target.textContent='Limpar orçamento';dOrc();salvar()}));
+$('a-orcamento').addEventListener('input',e=>{const t=e.target,g=t.dataset.g;if(g)S.pag[g]=t.type==='checkbox'?t.checked:g==='chave'?t.value:num(t.value);else if(t.id==='oObs')S.orc.obs=t.value;else if(t.dataset.qi)S.orc.q[t.dataset.qi]=Math.floor(num(t.value)||0);else if(t.id==='oCli')S.orc.cli=t.value;else if(t.id==='oDesc')S.orc.desc=num(t.value);else if(t.id==='oFrete')S.orc.frete=num(t.value);else return;dOrcRes();salvar()});
+$('oLimpa').addEventListener('click',e=>duas(e.target,()=>{S.orc={cli:'',obs:'',desc:null,frete:null,q:{}};delete e.target.dataset.ok;e.target.textContent='Limpar orçamento';dOrc();salvar()}));
 async function copiar(t,av){$('txt').value=t;$('cxTxt').hidden=false;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{$('txt').focus();$('txt').select();ok=document.execCommand('copy')}catch(e){}}$(av).textContent=ok?'Copiado. Agora é só colar no WhatsApp.':'O texto está logo abaixo para copiar.'}
 $('oCop').addEventListener('click',()=>{const o=somaOrc();if(!o.l.length||o.semPreco){$('avOrc').textContent=o.l.length?'Complete o preço das peças antes de copiar.':'Escolha as peças primeiro.';return}
-  copiar(['*Orçamento de caixas de abelha*',S.orc.cli?'Cliente: '+S.orc.cli:'','Data: '+br(hoje()),'',...o.l.map(x=>`${x.q} x ${x.p.nome} ${x.m.nome} (${R(x.c.preco)}) = ${R(x.c.preco*x.q)}`),'',o.desc?'Desconto: '+R(o.desc):'',o.fr?'Frete: '+R(o.fr):'','*Total: '+R(o.total)+'*'].filter((x,i,a)=>x||a[i-1]).join('\n'),'avOrc')});
-$('copTab').addEventListener('click',()=>{const t=['*Caixas de abelha* - preços de '+br(hoje()),''];let n=0;for(const m of S.modelos){const l=m.pecas.map(p=>[p,conta(p).preco]).filter(x=>x[1]!=null);if(!l.length)continue;n++;t.push('*Modelo '+m.nome+'*');for(const [p,v] of l)t.push(p.nome+': '+R(v));const k=caixa(m).preco;if(k!=null)t.push('*Caixa completa: '+R(k)+'*');t.push('')}if(!n){$('avTab').textContent='Ainda não tem peça com preço.';return}copiar(t.join('\n').trim(),'avTab')});
+  copiar(textoOrc(),'avOrc')});
+$('copTab').addEventListener('click',()=>{const t=['*Caixas de abelha* - preços de '+br(hoje()),''];let n=0;for(const m of S.modelos){const l=m.pecas.map(p=>[p,conta(p).preco]).filter(x=>x[1]!=null);if(!l.length)continue;n++;t.push('*Modelo '+m.nome+'*');for(const [p,v] of l)t.push(p.nome+': '+R(v));const k=caixa(m).preco;if(k!=null)t.push('*Caixa completa: '+R(k)+'*');if(temCh(m)&&caixaCh(m).preco!=null)t.push('*Caixa com tampa chalé: '+R(caixaCh(m).preco)+'*');t.push('')}if(!n){$('avTab').textContent='Ainda não tem peça com preço.';return}copiar(t.join('\n').trim(),'avTab')});
 
 /* cópia e restauração */
 const aviso=(t,ruim)=>{$('bkAv').textContent=t;$('bkAv').className=ruim?'falta':'ok'};
