@@ -164,13 +164,15 @@ const FERR=[['Serra circular',1500,2],['Desengrossadeira',1800,2],['Furadeira',6
 // v7: preço de venda da caixa completa, por modelo (valores de 29/12/2026)
 // v8: verniz (galão de R$ 190 para 150 caixas), desgaste das máquinas e gasto com disco e lixa
 const MAQ={'serra circular':800,desengrossadeira:2800,furadeira:400,'tico-tico':400};
-function v8(d){if(d.v===8)return d;d.v=8;const c=d.cfg;
+// v9: perda no corte passa de 10% para 30%; quem já digitou outro valor não muda
+function v9(d){if(d.v===9)return d;d.v=9;if(d.cfg.perda==null||d.cfg.perda===10)d.cfg.perda=30;d.est=d.est.filter(k=>k!=='perda');return d}
+function v8(d){if(d.v>=8)return v9(d);d.v=8;const c=d.cfg;
   for(const f of c.ferr){const v=MAQ[f.nome.trim().toLowerCase()];if(v&&f.valor==null){f.valor=v;f.anos??=5}}
   if(!c.ferr.some(f=>/grampeador/i.test(f.nome)))c.ferr.push({id:'grampeador',nome:'Grampeador',w:0,h:0,valor:300,anos:5});
   if(!c.fixos.some(f=>f.id==='manut'))c.fixos.push({id:'manut',nome:'Discos, lixas e manutenção',valor:100});
   if(!d.materiais.some(m=>/verniz/i.test(m.nome)&&m.pago!=null)){d.materiais=d.materiais.filter(m=>!(m.id==='acab'&&m.pago==null));d.materiais.push({id:'verniz',nome:'Verniz',un:'caixa',pago:190,qtd:150});
     for(const m of d.modelos){const n=m.pecas.reduce((s,p)=>s+p.kit,0);for(const p of m.pecas)if(p.kit>0)p.itens.push(['verniz',Math.round(1e4/n)/1e4])}}
-  d.est=[...new Set([...d.est,'desgaste','manut'])];return d}
+  d.est=[...new Set([...d.est,'desgaste','manut'])];return v9(d)}
 function v7(d){if(d.v>=7)return v8(d);d.v=7;for(const m of d.modelos)m.venda??={m12:70,m15:90,m20:110}[m.id]??null;d.est=d.est.filter(k=>k!=='margem');return v8(d)}
 function v6(d){if(d.v>=6)return v7(d);d.v=6;const m=d.cfg.margem;if(m!=null)d.cfg.margem=m<90?Math.round(m/(100-m)*100):900;return v7(d)}
 function v5(d){if(d.v>=5)return v6(d);d.v=5;for(const m of d.materiais)if(m.id==='parafuso'&&m.nome==='Parafuso')m.nome='Parafuso 6x40';
@@ -200,7 +202,7 @@ const inicial=()=>v2({salvoEm:null,
 const nn=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null, tx=v=>typeof v==='string'?v.slice(0,80):'';
 const arr=v=>Array.isArray(v)?v:[];
 function valido(d){return !!d&&typeof d==='object'&&Array.isArray(d.materiais)&&Array.isArray(d.modelos)&&d.modelos.length>0&&!!d.cfg}
-function normal(d){const c=d.cfg||{},o=d.orc||{};return v2({v:[2,3,4,5,6,7,8].includes(d.v)?d.v:1,est:arr(d.est).filter(k=>k in EST),salvoEm:typeof d.salvoEm==='string'?d.salvoEm:null,
+function normal(d){const c=d.cfg||{},o=d.orc||{};return v2({v:[2,3,4,5,6,7,8,9].includes(d.v)?d.v:1,est:arr(d.est).filter(k=>k in EST),salvoEm:typeof d.salvoEm==='string'?d.salvoEm:null,
   materiais:arr(d.materiais).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),un:tx(m.un),pago:nn(m.pago),qtd:nn(m.qtd)})).map(m=>m.id==='madeira'&&m.un==='m²'&&m.pago==null?{...m,nome:'Madeira (pinus ou eucalipto)',un:'m³',pago:1000,qtd:1}:m),
   modelos:arr(d.modelos).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),lado:nn(m.lado)||12,venda:nn(m.venda),pecas:arr(m.pecas).map(p=>({id:tx(p.id)||id(),tipo:['modulo','tampa','fundo','outra'].includes(p.tipo)?p.tipo:'modulo',rip:nn(p.rip)??4,nRip:nn(p.nRip)??2,nome:tx(p.nome),itens:arr(p.itens).map(i=>[tx(i&&i[0]),nn(i&&i[1])]),min:nn(p.min),alt:nn(p.alt),esp:nn(p.esp)??4,base:nn(p.base)||0,espB:nn(p.espB)??nn(p.esp)??4,preco:nn(p.preco),kit:nn(p.kit)??1}))})),
   cfg:{kwh:nn(c.kwh),ferr:arr(c.ferr).map(f=>({id:tx(f.id)||id(),nome:tx(f.nome),w:nn(f.w),h:nn(f.h),valor:nn(f.valor),anos:nn(f.anos)})),hora:nn(c.hora),margem:nn(c.margem),fixos:arr(c.fixos).map(f=>({id:tx(f.id)||id(),nome:tx(f.nome),valor:nn(f.valor)})),caixasDia:'caixasDia' in c?nn(c.caixasDia):20,diasMes:'diasMes' in c?nn(c.diasMes):22,pessoas:nn(c.pessoas),horas:'horas' in c?nn(c.horas):8,regime:['mei','simples','outro','nenhum'].includes(c.regime)?c.regime:'mei',das:nn(c.das),aliq:nn(c.aliq),cartao:nn(c.cartao),perda:nn(c.perda)},
