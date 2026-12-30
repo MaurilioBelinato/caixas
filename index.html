@@ -125,8 +125,11 @@ details>div{display:grid;gap:12px}
 <div class="pg so"><label class="ck" for="g-debito"><input type="checkbox" id="g-debito" data-g="debito">Cartão de débito</label></div>
 <div class="pg"><label class="ck" for="g-credito"><input type="checkbox" id="g-credito" data-g="credito">Cartão de crédito</label><div class="g2"><label for="g-max">Parcelas até<input id="g-max" data-g="max" inputmode="numeric"></label><label for="g-min">Parcela mínima (R$)<input id="g-min" data-g="min" inputmode="decimal"></label></div><p class="dica" id="gTxt"></p></div>
 </div></div>
+<div class="cx"><h3>Quem vende</h3><div class="in"><label for="g-vend">Nome que aparece no orçamento<input id="g-vend" data-g="vend" autocomplete="off"></label><label for="g-fone">Telefone<input id="g-fone" data-g="fone" type="tel" autocomplete="off"></label></div></div>
 <div class="cx"><h3>Recado</h3><div class="in"><label for="g-dias">Orçamento vale por quantos dias<input id="g-dias" data-g="dias" inputmode="numeric"></label><label for="oObs">Prazo de entrega ou outro recado<textarea id="oObs" rows="3" maxlength="400"></textarea></label></div></div>
-<div class="cx"><h3>Resumo</h3><div class="in"><div id="oRes"></div><div class="ac"><button class="b" id="oCop">Copiar para WhatsApp</button><button class="b c" id="oLimpa">Limpar orçamento</button></div><p class="ok" id="avOrc" role="status"></p></div></div>
+<div class="cx"><h3>Resumo</h3><div class="in"><div id="oRes"></div><div class="ac"><button class="b" id="oJpg">Gerar imagem para o cliente</button><button class="b c" id="oCop">Copiar texto</button><button class="b c" id="oLimpa">Limpar orçamento</button></div><p class="ok" id="avOrc" role="status"></p></div></div>
+<style>#docBox img{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:10px;margin-bottom:12px}</style>
+<div class="cx" id="docBox" hidden><h3 id="docTit"></h3><div class="in"><button class="b" id="docEnv"></button><p id="docAv" role="status"></p><div id="docVer"></div></div></div>
 </section>
 
 <section id="a-copia" hidden>
@@ -146,6 +149,7 @@ details>div{display:grid;gap:12px}
 <details><summary>Como mudo o valor de venda?</summary><div><p>Na aba Preços, escolha o modelo e digite o valor, ou mude a porcentagem. Se o custo subir, o valor de venda não muda sozinho: o lucro é que diminui.</p></div></details>
 <details><summary>O que é a porcentagem em cima do custo?</summary><div><p>É quanto se cobra além do custo. Uma caixa que custa R$ 20 com 100% sai por R$ 40. Se houver imposto ou taxa de cartão na conta, o preço sobe para cobrir isso também.</p></div></details>
 <details><summary>Como sai o preço da peça avulsa?</summary><div><p>É uma parte do valor da caixa completa, na mesma proporção do custo da peça. Para cobrar outro valor, toque na peça e digite.</p></div></details>
+<details><summary>Como mando o orçamento para o cliente?</summary><div><p>Na aba Orçamento, escolha as caixas e toque em Gerar imagem para o cliente. Confira na tela e toque no botão para enviar. O custo e o lucro não aparecem na imagem.</p></div></details>
 <details><summary>Como não perder os dados?</summary><div><p>Na aba Backup, toque em Fazer cópia agora e mande o arquivo para o seu WhatsApp. Em um celular novo, use Restaurar de um arquivo.</p></div></details></div>
 </section>
 
@@ -227,7 +231,7 @@ const nn=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null, tx=v=>typeof v
 const arr=v=>Array.isArray(v)?v:[];
 function valido(d){return !!d&&typeof d==='object'&&Array.isArray(d.materiais)&&Array.isArray(d.modelos)&&d.modelos.length>0&&!!d.cfg}
 // formas de pagamento: ficam guardadas de um orçamento para o outro
-const normPag=p=>{p=p&&typeof p==='object'?p:{};return{pix:p.pix!==false,debito:p.debito!==false,credito:p.credito!==false,descPix:nn(p.descPix),chave:tx(p.chave),max:'max' in p?nn(p.max):5,min:'min' in p?nn(p.min):50,dias:nn(p.dias)}};
+const normPag=p=>{p=p&&typeof p==='object'?p:{};return{pix:p.pix!==false,debito:p.debito!==false,credito:p.credito!==false,descPix:nn(p.descPix),chave:tx(p.chave),max:'max' in p?nn(p.max):5,min:'min' in p?nn(p.min):50,dias:nn(p.dias),vend:tx(p.vend),fone:tx(p.fone)}};
 function normal(d){const c=d.cfg||{},o=d.orc||{};return v2({chale:d.chale===true,pag:normPag(d.pag),v:[2,3,4,5,6,7,8,9,10,11,12].includes(d.v)?d.v:1,est:arr(d.est).filter(k=>k in EST),salvoEm:typeof d.salvoEm==='string'?d.salvoEm:null,
   materiais:arr(d.materiais).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),un:tx(m.un),pago:nn(m.pago),qtd:nn(m.qtd)})).map(m=>m.id==='madeira'&&m.un==='m²'&&m.pago==null?{...m,nome:'Madeira (pinus ou eucalipto)',un:'m³',pago:1000,qtd:1}:m),
   modelos:arr(d.modelos).map(m=>({id:tx(m.id)||id(),nome:tx(m.nome),lado:nn(m.lado)||12,venda:nn(m.venda),vendaCh:nn(m.vendaCh),pecas:arr(m.pecas).map(p=>({id:tx(p.id)||id(),tipo:['modulo','tampa','fundo','outra','chale'].includes(p.tipo)?p.tipo:'modulo',vAlt:nn(p.vAlt)??4.5,aba:nn(p.aba)??7,desce:nn(p.desce)??6,rip:nn(p.rip)??4,nRip:nn(p.nRip)??2,nome:tx(p.nome),itens:arr(p.itens).map(i=>[tx(i&&i[0]),nn(i&&i[1])]),min:nn(p.min),alt:nn(p.alt),esp:nn(p.esp)??4,base:nn(p.base)||0,espB:nn(p.espB)??nn(p.esp)??4,preco:nn(p.preco),kit:nn(p.kit)??1}))})),
@@ -296,6 +300,7 @@ function conta(p){const b=base(p),falta=[...b.falta],{mat,mao,fixo,dasUn,custo,o
   return{ok,okC,falta:[...new Set(falta)],mat,mao,fixo,imp,car,custo,sug,preco,lucro}}
 
 /* salvar */
+let docArq=null; // orçamento em imagem, pronto para enviar
 let db=null,dbPronto=false,tDb=null,dlFn=null;
 const status=t=>{$('st').textContent=t};
 const hora=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
@@ -342,7 +347,8 @@ function telhado(p,F,U,yc){const q=chDes(p,F),{ap,W}=q,d=q.D/2,f=F/2,n=p.espB*Ma
   k+=Q([[0,d,ap],[W,d,ap-W],[W+n,d,ap-W+n],[n,d,ap+n]],'#d79a48')+Q([[n,-d,ap+n],[n,d,ap+n],[lip,d,ap+lip],[lip,-d,ap+lip]],'#b97a34')+Q([[lip,-d,ap+lip],[lip,d,ap+lip],[lip-n,d,ap+lip+n],[lip-n,-d,ap+lip+n]],'#f3c57a');
   const borda=[P(-W,d,ap-W),P(-W-n,d,ap-W+n),P(lip-n,d,ap+lip+n),P(lip-n,-d,ap+lip+n),P(lip,-d,ap+lip),P(W+n,-d,ap-W+n),P(W+n,d,ap-W+n),P(W,d,ap-W),P(0,d,ap)];
   return{k:k+pol(borda,'none',' class="co"'),x:P(W+n,-d,ap-W+n)}}
-function iso(m){const F=foraDe(m),ch=comCh(),E=m.pecas.filter(p=>ch?p.tipo!=='tampa':p.tipo!=='chale'),tc=ch&&E.find(p=>p.tipo==='chale'),qc=tc&&chDes(tc,F),
+// op.doc: devolve só o desenho e a posição dos nomes, para o documento do cliente (sem preço nem custo por peça)
+function iso(m,op={}){const F=foraDe(m),ch=op.so?op.so.tipo==='chale':op.ch??comCh(),E=op.so?[op.so]:op.doc?m.pecas.filter(p=>noKit(m,ch).includes(p)):m.pecas.filter(p=>ch?p.tipo!=='tampa':p.tipo!=='chale'),tc=ch&&E.find(p=>p.tipo==='chale'),qc=tc&&chDes(tc,F),
   U=tc?Math.min(3.406,90/.866/(qc.W+qc.D/2+1.5)):3.406,a=F*U*.866,b=a*.577,G=33,tons=[['#e9b673','#bd7a3c','#d99a56'],['#e2aa66','#ad6b31','#cb8848'],['#eec084','#c48445','#e0a560']];
   // tudo na mesma escala: U pixels por centímetro
   const alt=p=>p.tipo==='tampa'||p.tipo==='fundo'?(p.esp||1)*U:(p.alt||6)*U, rp=p=>p.nRip>0?(p.rip||0)*U:0;let y=b+4+(E[0]?.tipo==='tampa'?rp(E[0]):0);
@@ -361,8 +367,11 @@ function iso(m){const F=foraDe(m),ch=comCh(),E=m.pecas.filter(p=>ch?p.tipo!=='ta
     if(/^ninho/i.test(p.nome.trim()))k+=`<ellipse cx="${CX-a/2}" cy="${y+b/2+h*.52}" rx="6" ry="8" fill="#e8c890"/><ellipse cx="${CX-a/2+.8}" cy="${y+b/2+h*.52}" rx="3.6" ry="5.2" fill="#1c0f04"/>`;
     k+=pol([[CX-a,y],[CX,y-b],[CX+a,y],[CX+a,y+h],[CX,y+b+h],[CX-a,y+h]],'none',' class="co"');
     if(p.tipo==='tampa')k+=ripas(p,y,['#f2c68c','#b06f35','#d29452']);}
+    if(op.doc){P[i].ponta=T?T.x:[CX+a,y+h/2];return k}
     const tx=c.preco!=null?R(c.preco):'falta dado',cm=chapa?`${N(p.esp||0)} cm`:T?`${N(p.espB)} cm`:p.alt?`${N(p.alt)} cm`:'';
     return `<g class="mod" role="button" tabindex="0" data-p="${esc(p.id)}" aria-pressed="${on}" aria-label="${esc(p.nome+', '+tx)}">${k}<path class="li" d="M${T?T.x:`${CX+a} ${y+h/2}`}L${lx} ${ey+27}" fill="none"/><rect class="et" x="${lx}" y="${ey}" width="${lw}" height="54" rx="10"/><text x="${lx+11}" y="${ey+20}" font-size="16">${esc(corta(p.nome||'Sem nome',12))}</text><text x="${lx+11}" y="${ey+44}" font-size="${c.preco==null||T&&tx.length>8?16:T?17:19}"${c.preco==null?' class="v"':''}>${tx}</text><text class="s" x="${lx+lw-10}" y="${ey+20}" text-anchor="end" font-size="13">${p.preco!=null&&!T?'digitado':cm}</text>${c.ok&&tx.length<10?`<text class="s" x="${lx+lw-10}" y="${ey+43}" text-anchor="end" font-size="12">custo ${c.custo.toFixed(2).replace('.',',')}</text>`:''}</g>`}).reverse().join('');
+  if(op.doc){const w=op.so?188:360,al=op.so?fim+b+(tc?0:12):alto;return{w,al,F,rot:P.map(o=>({ey:o.ey,ponta:o.ponta,nome:o.p.nome,cm:o.p===tc?'':o.p.tipo==='tampa'||o.p.tipo==='fundo'?`${N(o.p.esp||0)} cm`:o.p.alt?`${N(o.p.alt)} cm de altura`:''})),
+    svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${w*3}" height="${Math.round(al*3)}" viewBox="0 0 ${w} ${al.toFixed(1)}">${tc&&op.so?'':`<ellipse cx="${CX}" cy="${fim+3}" rx="${a*1.1}" ry="${b*1.06}" fill="#000" opacity=".13"/>`}${g}</svg>`}}
   return `<svg viewBox="0 0 360 ${alto.toFixed(0)}" role="group" aria-label="Caixa ${esc(m.nome)}${ch?' com chalé':''} em vista isométrica"><ellipse cx="${CX}" cy="${fim+3}" rx="${a*1.1}" ry="${b*1.06}" fill="#000" opacity=".13"/>${g}<text class="cota" x="${CX}" y="${alto-3}" text-anchor="middle">por fora ${N(F)} x ${N(F)} cm</text></svg>`}
 function dPilha(){const m=modelo();
   $('mods').innerHTML=S.modelos.map(x=>`<button data-m="${esc(x.id)}" aria-pressed="${x===m}">${esc(x.nome)}</button>`).join('');
@@ -416,7 +425,7 @@ function dFat(){const c=S.cfg,cx=(c.caixasDia||0)*(c.diasMes||0)*12,ks=S.modelos
     else el.textContent=f!=null?`Vendendo tudo, seriam cerca de ${R(f)} por ano. O limite do MEI é R$ 81.000,00.`:`São ${N(cx,0)} caixas por ano. O limite do MEI (R$ 81.000,00) só basta se a caixa completa custar até ${R(81e3/cx)}.`}
   else if(f!=null){const x=FAIXAS.find(x=>f<=x[0]);el.textContent=x?`Vendendo tudo, seriam cerca de ${R(f)} por ano. Nessa faixa do Anexo II, a alíquota efetiva fica perto de ${N((f*x[1]/100-x[2])/f*100,2)}%.`:'Vendendo tudo, passaria do limite do Simples.'}else el.textContent=''}
 const linhasOrc=()=>S.modelos.flatMap(m=>{const k=caixa(m);return[{m,p:{nome:'Caixa completa'},c:{preco:k.preco,custo:k.custo||0,ok:k.lucro!=null},q:S.orc.q['kit:'+m.id]||0},...(temCh(m)?[caixaCh(m)].map(k=>({m,p:{nome:'Caixa com chalé',ch:true},c:{preco:k.preco,custo:k.custo||0,ok:k.lucro!=null},q:S.orc.q['kitch:'+m.id]||0})):[]),...m.pecas.map(p=>({m,p,c:conta(p),q:S.orc.q[p.id]||0}))]});
-function dOrc(){const g=S.pag;for(const e of document.querySelectorAll('[data-g]')){const v=g[e.dataset.g];if(e.type==='checkbox')e.checked=v;else e.value=e.dataset.g==='chave'?v:V(v)}$('oObs').value=S.orc.obs;
+function dOrc(){const g=S.pag;for(const e of document.querySelectorAll('[data-g]')){const v=g[e.dataset.g];if(e.type==='checkbox')e.checked=v;else e.value=typeof v==='string'?v:V(v)}$('oObs').value=S.orc.obs;
   $('oCli').value=S.orc.cli;$('oDesc').value=V(S.orc.desc);$('oFrete').value=V(S.orc.frete);
   const abertos=new Set([...document.querySelectorAll('#oIt details[open]')].map(d=>d.dataset.av));
   const item=(i,nome,preco,rot)=>`<div class="q" data-l="${esc(i)}"><div class="no"><span>${esc(nome)}</span><b>${preco!=null?R(preco):'sem preço'}</b></div><div class="ct"><button data-q="${esc(i)}" data-d="-1" aria-label="Menos ${esc(rot)}">−</button><input id="q-${esc(i)}" data-qi="${esc(i)}" inputmode="numeric" value="${S.orc.q[i]||0}" aria-label="Quantidade de ${esc(rot)}"><button data-q="${esc(i)}" data-d="1" aria-label="Mais ${esc(rot)}">+</button></div></div>`;
@@ -441,7 +450,7 @@ function textoOrc(){const o=somaOrc(),g=S.pag,L=['*ORÇAMENTO - CAIXAS DE ABELHA
   L.push('',fim+'.','Qualquer dúvida, é só chamar!');return L.join('\n')}
 function somaOrc(){const l=linhasOrc().filter(x=>x.q>0),t=pct(),sub=l.reduce((s,x)=>s+(x.c.preco||0)*x.q,0),desc=sub*Math.min(S.orc.desc||0,100)/100,fr=S.orc.frete||0,total=sub-desc+fr;
   return{l,sub,desc,fr,total,semPreco:l.some(x=>x.c.preco==null),ok:l.every(x=>x.c.ok),lucro:total*(1-t.imp-t.car)-fr-l.reduce((s,x)=>s+x.c.custo*x.q,0)}}
-function dOrcRes(){const o=somaOrc();dPag();
+function dOrcRes(){$('docBox').hidden=true;docArq=null;const o=somaOrc();dPag();
   for(const e of document.querySelectorAll('#oIt [data-l]'))e.classList.toggle('on',S.orc.q[e.dataset.l]>0);
   for(const e of document.querySelectorAll('#oIt [data-sub]')){const l=o.l.filter(x=>x.m.id===e.dataset.sub);e.textContent=l.length?R(l.reduce((t,x)=>t+(x.c.preco||0)*x.q,0)):''}
   $('oRes').innerHTML=!o.l.length?'<p>Escolha as peças para ver o total.</p>':`<div class="l"><span>Peças</span><b>${R(o.sub)}</b></div>${o.desc?`<div class="l"><span>Desconto</span><b>− ${R(o.desc)}</b></div>`:''}${o.fr?`<div class="l"><span>Frete</span><b>${R(o.fr)}</b></div>`:''}<div class="l t"><span>Total</span><b>${R(o.total)}</b></div>${o.semPreco?'<p class="falta">Tem peça sem preço neste orçamento.</p>':o.ok?`<div class="l"><span>${o.lucro<0?'Prejuízo':'Lucro'} (não vai na mensagem)</span><b class="${o.lucro<0?'falta':'ok'}">${R(Math.abs(o.lucro))}</b></div>`:'<p class="dica">O lucro aparece quando os custos estiverem completos.</p>'}${o.semPreco?'':formas(o.total).map(x=>`<p class="dica">${esc(x)}</p>`).join('')}`}
@@ -524,8 +533,53 @@ $('addFixo').addEventListener('click',()=>{S.cfg.fixos.push({id:id(),nome:'',val
 $('oIt').addEventListener('click',e=>{const b=e.target.closest('[data-q]'),q=S.orc.q;
   if(b){q[b.dataset.q]=Math.max(0,(q[b.dataset.q]||0)+ +b.dataset.d);$('q-'+b.dataset.q).value=q[b.dataset.q]}
   else return;dOrcRes();salvar()});
-$('a-orcamento').addEventListener('input',e=>{const t=e.target,g=t.dataset.g;if(g)S.pag[g]=t.type==='checkbox'?t.checked:g==='chave'?t.value:num(t.value);else if(t.id==='oObs')S.orc.obs=t.value;else if(t.dataset.qi)S.orc.q[t.dataset.qi]=Math.floor(num(t.value)||0);else if(t.id==='oCli')S.orc.cli=t.value;else if(t.id==='oDesc')S.orc.desc=num(t.value);else if(t.id==='oFrete')S.orc.frete=num(t.value);else return;dOrcRes();salvar()});
+$('a-orcamento').addEventListener('input',e=>{const t=e.target,g=t.dataset.g;if(g)S.pag[g]=t.type==='checkbox'?t.checked:['chave','vend','fone'].includes(g)?t.value:num(t.value);else if(t.id==='oObs')S.orc.obs=t.value;else if(t.dataset.qi)S.orc.q[t.dataset.qi]=Math.floor(num(t.value)||0);else if(t.id==='oCli')S.orc.cli=t.value;else if(t.id==='oDesc')S.orc.desc=num(t.value);else if(t.id==='oFrete')S.orc.frete=num(t.value);else return;dOrcRes();salvar()});
 $('oLimpa').addEventListener('click',e=>duas(e.target,()=>{S.orc={cli:'',obs:'',desc:null,frete:null,q:{}};delete e.target.dataset.ok;e.target.textContent='Limpar orçamento';dOrc();salvar()}));
+/* documento do cliente: blocos desenhados em canvas e empilhados numa imagem JPG */
+const DC={mel:'#ffc22b',ink:'#2b1a08',soft:'#6d5a43',line:'#e6d5ae',card:'#fff8e2',verde:'#1d6b3c'},DW=1080,DM=54;
+const fonte=(t,w=400)=>`${w} ${t}px Rubik, system-ui, sans-serif`;
+const imagem=v=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)});
+function txt(x,t,px,py,o={}){let z=o.t||34;x.font=fonte(z,o.w);while(o.max&&z>18&&x.measureText(t).width>o.max)x.font=fonte(--z,o.w);x.fillStyle=o.c||DC.ink;x.textAlign=o.a||'left';x.textBaseline='alphabetic';x.fillText(t,px,py)}
+function linhas(x,t,max,o={}){x.font=fonte(o.t||34,o.w);const l=[];for(const par of String(t).split('\n')){let a='';for(let p of par.split(/\s+/)){while(x.measureText(p).width>max){let n=p.length;while(n>1&&x.measureText(p.slice(0,n)).width>max)n--;if(a){l.push(a);a=''}l.push(p.slice(0,n));p=p.slice(n)}const q=a?a+' '+p:p;if(x.measureText(q).width>max){l.push(a);a=p}else a=q}l.push(a)}return l}
+function caixaR(x,px,py,w,h,r,f,b){x.beginPath();if(x.roundRect)x.roundRect(px,py,w,h,r);else x.rect(px,py,w,h);if(f){x.fillStyle=f;x.fill()}if(b){x.strokeStyle=b;x.lineWidth=3;x.stroke()}}
+async function blocos(){const o=somaOrc(),g=S.pag,B=[],W=DW-2*DM,md=document.createElement('canvas').getContext('2d');
+  try{await Promise.all([400,500,700,800].map(w=>document.fonts.load(fonte(40,w))))}catch(e){}
+  const cli=S.orc.cli.trim(),vend=g.vend.trim(),fone=g.fone.trim(),quem=[vend,fone].filter(Boolean).join('  |  ');
+  B.push({h:quem?276:226,d(x,y){x.fillStyle=DC.mel;x.fillRect(0,y,DW,this.h-30);txt(x,'Orçamento',DM,y+100,{t:78,w:800});txt(x,br(hoje()),DW-DM,y+96,{t:36,w:500,a:'right'});txt(x,cli?'Para: '+cli:'Caixas de abelha',DM,y+158,{t:40,w:500,max:W});if(quem)txt(x,quem,DM,y+214,{t:34,w:500,max:W})}});
+  for(const l of o.l.filter(l=>!l.p.id)){const ch=!!l.p.ch,q=iso(l.m,{doc:true,ch}),im=await imagem(q.svg),e=2.3,ih=q.al*e,ox=DM+(W-360*e)/2;
+    B.push({h:88+ih+226,d(x,y){const h=this.h-30;caixaR(x,DM,y,W,h,26,'#fff',DC.ink);x.save();caixaR(x,DM,y,W,h,26);x.clip();x.fillStyle=DC.ink;x.fillRect(DM,y,W,88);x.restore();
+      txt(x,`Caixa ${l.m.nome} ${ch?'com tampa chalé':'completa'}`,DM+32,y+59,{t:42,w:700,c:'#fff',max:W-64});
+      const oy=y+108;x.drawImage(im,ox,oy,360*e,ih);
+      for(const t of q.rot){const lx=ox+187*e,ly=oy+t.ey*e;x.beginPath();x.moveTo(ox+t.ponta[0]*e,oy+t.ponta[1]*e);x.lineTo(lx,ly+27*e);x.strokeStyle=DC.ink;x.lineWidth=3;x.stroke();caixaR(x,lx,ly,172*e,54*e,20,DC.card,DC.line);txt(x,t.nome,lx+26,ly+(t.cm?52:74),{t:38,w:700,max:172*e-50});if(t.cm)txt(x,t.cm,lx+26,ly+98,{t:30,c:DC.soft})}
+      const by=y+108+ih;txt(x,`Por dentro ${N(l.m.lado)} x ${N(l.m.lado)} cm. Por fora ${N(q.F)} x ${N(q.F)} cm.`,DW/2,by+38,{t:30,c:DC.soft,a:'center',max:W-64});
+      txt(x,`${l.q} x ${R(l.c.preco)}`,DM+32,y+h-28,{t:40,w:500});txt(x,R(l.c.preco*l.q),DW-DM-32,y+h-28,{t:46,w:800,a:'right'})}})}
+  for(const l of o.l.filter(l=>l.p.id)){const q=iso(l.m,{doc:true,so:l.p}),im=await imagem(q.svg),e=Math.min(250/q.w,180/q.al);
+    B.push({h:250,d(x,y){caixaR(x,DM,y,W,220,26,'#fff',DC.ink);x.drawImage(im,DM+20+(250-q.w*e)/2,y+(220-q.al*e)/2,q.w*e,q.al*e);txt(x,`${l.p.nome} ${l.m.nome}`,DM+300,y+88,{t:42,w:700,max:W-332});txt(x,`${l.q} x ${R(l.c.preco)}`,DM+300,y+164,{t:38,w:500});txt(x,R(l.c.preco*l.q),DW-DM-32,y+164,{t:44,w:800,a:'right'})}})}
+  const ex=[];if(o.desc||o.fr)ex.push(['Subtotal',R(o.sub)]);if(o.desc)ex.push([`Desconto (${N(Math.min(S.orc.desc,100))}%)`,'- '+R(o.desc)]);if(o.fr)ex.push(['Frete',R(o.fr)]);
+  B.push({h:ex.length*58+(ex.length?16:0)+150,d(x,y){let a=y+36;for(const [t,v] of ex){txt(x,t,DM+32,a,{t:36,c:DC.soft});txt(x,v,DW-DM-32,a,{t:36,w:500,a:'right'});a+=58}a=y+this.h-150;caixaR(x,DM,a,W,120,26,DC.mel);txt(x,'Total',DM+32,a+78,{t:50,w:800});txt(x,R(o.total),DW-DM-32,a+80,{t:60,w:800,a:'right'})}});
+  const f=formas(o.total);if(f.length){const l=f.flatMap(t=>{const i=t.indexOf(': '),v=linhas(md,t.slice(i+2),W-390,{t:34});return v.map((z,k)=>[k?'':t.slice(0,i),z])});if(g.pix&&g.chave.trim())linhas(md,g.chave.trim(),W-390,{t:34}).forEach((z,k)=>l.push([k?'':'Chave Pix',z]));
+    B.push({h:96+l.length*52+50,d(x,y){caixaR(x,DM,y,W,this.h-30,26,DC.card,DC.line);txt(x,'Formas de pagamento',DM+32,y+62,{t:40,w:700});l.forEach(([a,b],i)=>{txt(x,a,DM+32,y+122+i*52,{t:34,w:500,max:310});txt(x,b,DM+360,y+122+i*52,{t:34})})}})}
+  let fim='Orçamento feito em '+br(hoje());if(g.dias>0){const d=new Date();d.setDate(d.getDate()+Math.floor(g.dias));fim+=', válido até '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
+  const ob=S.orc.obs.trim()?linhas(md,S.orc.obs.trim(),W-64,{t:34}):[];
+  B.push({h:ob.length*48+90,d(x,y){ob.forEach((t,i)=>txt(x,t,DM+32,y+36+i*48,{t:34}));txt(x,fim+'.',DM+32,y+ob.length*48+44,{t:30,c:DC.soft,max:W-64})}});
+  return B}
+function folha(h){const c=document.createElement('canvas');c.width=DW;c.height=Math.ceil(h);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return[c,x]}
+const jpg=(c,q=.9)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('imagem')),'image/jpeg',q));
+async function fazImagem(B){const[c,x]=folha(B.reduce((s,b)=>s+b.h,20));let y=0;for(const b of B){b.d(x,y);y+=b.h}return jpg(c)}
+let docUrl=null,docVez=0;
+async function gerar(){const o=somaOrc();if(!o.l.length||o.semPreco){$('avOrc').textContent=o.l.length?'Complete o preço das peças antes de gerar.':'Escolha as peças primeiro.';return}
+  const vez=++docVez;$('avOrc').textContent='Montando...';
+  try{const blob=await fazImagem(await blocos());if(vez!==docVez)return;
+    const nome=('Orcamento '+S.orc.cli.normalize('NFD').replace(/[^A-Za-z0-9 ]/g,'').trim()).trim()+' '+br(hoje()).replace(/\//g,'-')+'.jpg';
+    docArq=new File([blob],nome,{type:blob.type});if(docUrl)URL.revokeObjectURL(docUrl);docUrl=URL.createObjectURL(blob);
+    $('docVer').innerHTML=`<img src="${docUrl}" alt="Orçamento para o cliente">`;
+    $('docTit').textContent='Imagem pronta';$('docEnv').textContent=podeEnviar()?'Enviar para o cliente':'Baixar';$('docAv').textContent='';$('avOrc').textContent='';$('docBox').hidden=false;$('docBox').scrollIntoView({block:'start'})}
+  catch(e){console.error(e);$('avOrc').textContent='Não deu para montar aqui. Use Copiar texto.'}}
+const podeEnviar=()=>{try{return !dlFn&&!!docArq&&!!navigator.canShare&&navigator.canShare({files:[docArq]})}catch(e){return false}};
+$('oJpg').addEventListener('click',gerar);
+$('docEnv').addEventListener('click',async()=>{if(!docArq)return;const av=$('docAv');av.className='ok';
+  try{if(dlFn)await dlFn.save({filename:docArq.name,data:docArq});else if(podeEnviar())await navigator.share({files:[docArq]});else{const a=document.createElement('a'),u=URL.createObjectURL(docArq);a.href=u;a.download=docArq.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}av.textContent='Pronto.'}
+  catch(e){if(e&&(e.name==='AbortError'||e.code==='declined')){av.textContent='';return}av.className='falta';av.textContent='Não deu para enviar daqui. Segure o dedo na imagem para salvar.'}});
 async function copiar(t,av){$('txt').value=t;$('cxTxt').hidden=false;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{$('txt').focus();$('txt').select();ok=document.execCommand('copy')}catch(e){}}$(av).textContent=ok?'Copiado. Agora é só colar no WhatsApp.':'O texto está logo abaixo para copiar.'}
 $('oCop').addEventListener('click',()=>{const o=somaOrc();if(!o.l.length||o.semPreco){$('avOrc').textContent=o.l.length?'Complete o preço das peças antes de copiar.':'Escolha as peças primeiro.';return}
   copiar(textoOrc(),'avOrc')});
